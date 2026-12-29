@@ -24,7 +24,7 @@ const RGS=[['incheon','인천'],['seoul','서울'],['gyeonggi','경기'],['gangw
 const VIEW={seoul:'남산 서울타워와 광화문, 한강',incheon:'인천대교와 비행기, 서해',gyeonggi:'수원화성과 열기구',gangwon:'설악산 울산바위와 동해',chungnam:'공산성과 정림사지 오층석탑, 금강',sejong:'이응다리와 금강, 정부청사',chungbuk:'단양 도담삼봉과 남한강',gyeongbuk:'첨성대와 대릉원, 동궁과 월지',jeonbuk:'마이산과 전주 한옥마을, 전동성당',daejeon:'한빛탑과 엑스포다리',daegu:'83타워와 팔공산, 계산성당',ulsan:'대왕암과 고래, 간절곶 등대',jngj:'무등산 주상절리와 보성 녹차밭',jeju:'한라산과 성산일출봉, 유채꽃',gyeongnam:'진주 촉석루와 남강 유등',busan:'광안대교와 불꽃'};
 const isB=()=>rk==='busan',RS=()=>R.s||'우리 지역',GUL=()=>isB()?'구·군':rk==='sejong'?'지역':GU.some(g=>g.endsWith('시'))&&!GU.some(g=>g.endsWith('구'))?'시·군':GU.some(g=>g.endsWith('시'))?'시·군·구':'구·군';
 const WG=()=>GUL()+(/[역군]$/.test(GUL())?'과':'와');
-const getJ=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()};
+const getJ=f=>getJ0(f);
 let rgT=0;
 async function setRegion(k){const my=++rgT;if(!RGS.some(r=>r[0]===k))k='';
 if(k){const [r,g]=await Promise.all([getJ('data/regions/'+k+'.json'),getJ(k==='busan'?'data/busan-own.json':'data/geo/'+k+'.json')]);if(my!==rgT)return false;
@@ -628,6 +628,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=57269d72');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
