@@ -1,0 +1,156 @@
+{
+ "k": "gyeongnam",
+ "s": "경남",
+ "f": "경상남도",
+ "edu": "https://www.gne.go.kr",
+ "ctr": [
+  [
+   "경상남도교육청특수교육원",
+   "밀양시 하남읍 대사길 77",
+   "055-716-1780",
+   "http://gnise.gne.go.kr/gnise/main.do"
+  ],
+  [
+   "거제",
+   "거제시 거제중앙로9길 13-4",
+   "055-636-9642",
+   "http://gjedu.gne.go.kr/gjspecial/main.do"
+  ],
+  [
+   "거창",
+   "거창군 거창읍 거함대로 3235",
+   "055-940-6180",
+   "http://gcedu.gne.go.kr/gcspecial/main.do"
+  ],
+  [
+   "고성",
+   "고성군 고성읍 성내로79번길 10",
+   "055-670-8113",
+   "http://gsedu.gne.go.kr/gsspecial/main.do"
+  ],
+  [
+   "김해",
+   "김해시 김해대로1902번길 50",
+   "055-360-9760",
+   "http://ghedu.gne.go.kr/ghspecial/main.do"
+  ],
+  [
+   "남해",
+   "남해군 남해읍 화전로95번길 14",
+   "055-860-4141",
+   "http://nhedu.gne.go.kr/nhspecial/main.do"
+  ],
+  [
+   "밀양",
+   "밀양시 상남면 밀양대로 1524-1, 영재교육원 1층",
+   "055-350-1483",
+   "http://myedu.gne.go.kr/myspecial/main.do"
+  ],
+  [
+   "사천",
+   "사천시 삼상로 85",
+   "055-830-1751",
+   "http://scedu.gne.go.kr/scspecial/main.do"
+  ],
+  [
+   "산청",
+   "산청군 산청읍 친환경로2720번길 10",
+   "055-970-3026",
+   "http://schedu.gne.go.kr/schspecial/main.do"
+  ],
+  [
+   "양산",
+   "양산시 물금읍 동중6길 8 (범어초)",
+   "055-372-0127",
+   "http://ysedu.gne.go.kr/ysspecial/main.do"
+  ],
+  [
+   "의령",
+   "의령군 의령읍 의병로 148",
+   "055-570-7146",
+   "http://uredu.gne.go.kr/urspecial/main.do"
+  ],
+  [
+   "진주",
+   "진주시 비봉로23번길 8",
+   "055-740-2081",
+   "http://jjedu.gne.go.kr/jjspecial/main.do"
+  ],
+  [
+   "창녕",
+   "창녕군 창녕읍 창녕대로 135",
+   "055-530-3517",
+   "http://cnedu.gne.go.kr/cnspecial/main.do"
+  ],
+  [
+   "통영",
+   "통영시 광도면 죽림2로 25-32, 진로교육지원센터 1층",
+   "055-650-8016",
+   "http://tyedu.gne.go.kr/tyspecial/main.do"
+  ],
+  [
+   "하동",
+   "하동군 하동읍 군청로 191",
+   "055-880-1991",
+   "http://hdedu.gne.go.kr/hdspecial/main.do"
+  ],
+  [
+   "함안",
+   "함안군 가야읍 함안대로 746 (중앙초)",
+   "055-585-0971",
+   "http://hmedu.gne.go.kr/hmspecial/main.do"
+  ],
+  [
+   "함양",
+   "함양군 함양읍 함양로 1157",
+   "055-960-2745",
+   "http://hyedu.gne.go.kr/hyspecial/main.do"
+  ],
+  [
+   "합천",
+   "합천군 합천읍 동서로 150",
+   "055-930-7013",
+   "http://hcedu.gne.go.kr/hcspecial/main.do"
+  ],
+  [
+   "창원",
+   "창원시 성산구 단정로 75 (웅남초)",
+   "055-283-8065",
+   "http://cwedu.gne.go.kr/cwspecial/main.do"
+  ],
+  [
+   "진해",
+   "창원시 진해구 진해대로776번길 11",
+   "055-540-2021",
+   "http://cwedu.gne.go.kr/cwspecial/main.do"
+  ],
+  [
+   "마산",
+   "창원시 마산회원구 봉덕2길 3",
+   "055-250-7695",
+   "http://cwedu.gne.go.kr/cwspecial/main.do"
+  ]
+ ],
+ "ctrState": "full",
+ "dev": [
+  [
+   "",
+   "055-716-2390",
+   "창원시 성산구 중앙대로 263 오피스프라자 608호"
+  ]
+ ],
+ "taxi": [
+  [
+   "경남 특별교통수단",
+   "1566-4488",
+   ""
+  ]
+ ],
+ "hosp": [
+  [
+   "양산부산대병원",
+   "055-360-3555"
+  ]
+ ],
+ "notes": []
+}
