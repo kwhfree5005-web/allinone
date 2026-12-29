@@ -39,7 +39,7 @@ const mkOG=()=>[...R.dev.map(([n,t,a])=>[`${n||R.s} 장애아동·발달장애�
 const LQ={s:[['특수학교',/특수학교/]],d:[['장애아전문 어린이집',/어린이집/],['장애통합 어린이집',/어린이집/],['장애전담 어린이집',/어린이집/]],t:[['언어치료',0],['아동발달센터',0],['감각통합',0],['심리운동 놀이치료',0]],w:[['장애인복지관',/복지/],['장애인직업재활시설',0],['장애인보호작업장',0]],y:[['장애인주간보호센터',0],['장애인 주간이용시설',0],['발달장애인 주간활동센터',0]],p:[['소아재활',/병원|의료/],['소아정신과',/병원|의료/],['정신건강의학과',/병원|의료/],['재활의학과',/병원|의료/]],b:[['보건소',0]],o:[['행정복지센터',0]]};
 /* 이름을 보고 엉뚱한 곳(충전소, 무인발급기 등)을 빼고 종류를 바로잡습니다 */
 const BADP=/충전|무인|주차|ATM|경찰|버스|정류|체육관|매점|카페|화장실|흡연|투표|요양원|요양병원|동물|애견|치매|노인|어르신|실버|재가|두피|탈모|피부|비만|정문|후문|별관|주민자치|도서관/;
-const kindP=(k,n,c)=>BADP.test(n)?'':/보건(소|지소|의료원|진료소)$/.test(n)?'b':k==='b'?'':/(행정복지센터|주민센터|읍사무소|면사무소)$/.test(n)?'o':k==='o'?'':/특수학교/.test(c)&&/학교/.test(n)?'s':k==='s'?'':/주간(보호|이용|활동|방과후)/.test(n)?'y':/어린이집/.test(n)?(k==='d'?'d':''):k==='d'?'':/(병원|의원)$|의원 |병원 /.test(n)&&/병원|의료/.test(c)?'p':k==='p'?(/의원|병원/.test(n)?'p':''):k;
+const kindP=(k,n,c)=>BADP.test(n)?'':/보건(소|지소|의료원|진료소)$/.test(n)?'b':k==='b'?'':/(행정복지센터|주민센터|읍사무소|면사무소)$/.test(n)?'o':k==='o'?'':/특수학교/.test(c)&&/학교/.test(n)?'s':k==='s'?'':/주간(보호|이용|활동|방과후)/.test(n)?'y':/어린이집/.test(n)?(k==='d'?'d':''):k==='d'?'':/(병원|의원)$|의원 |병원 /.test(n)&&/병원|의료/.test(c)?(k!=='p'||/재활|소아|아동|어린이|정신|발달|대학교/.test(n+c)?'p':''):k==='p'?(/의원|병원/.test(n)?'p':''):k;
 const LB=['y','p','b'];let LV={},LW=0;
 const loB=x=>String(x||'').replace(/[<>"]/g,''),short=g=>rk==='jngj'?(/^(동|서|남|북|광산)구$/.test(g)?'광주':'전남'):R.s;
 const ps=(K,q,pg)=>new Promise(r=>{try{new K.services.Places().keywordSearch(q,(d,st)=>r(st===K.services.Status.OK?d:[]),{page:pg,size:15})}catch(e){r([])}});
@@ -168,7 +168,7 @@ const km=(a,b,c,d)=>Math.hypot((a-c)*110.9,(b-d)*91);
 let N={c:'',i:-1,n:6,all:false,z:1};
 function nearList(){const g=gi(),d=dg();
 let l=GEO.o.map((o,i)=>({i,o,near:o[0]==='c'?nearC(o):o[2]===g})).filter(x=>(N.all||x.near)&&(!N.c||x.o[0]===N.c));
-if(d)for(const x of l)x.k=x.o[6]?km(d[1],d[2],x.o[6],x.o[7]):999;return d?l.sort((a,b)=>a.k-b.k):l}
+if(d)for(const x of l)x.k=x.o[6]?km(d[1],d[2],x.o[6],x.o[7]):999;return d?l.sort((a,b)=>a.k-b.k):isB()?l:l.sort((a,b)=>/전체/.test(a.o[5])-/전체/.test(b.o[5]))}
 const cnt=k=>GEO.o.filter(o=>o[0]===k&&(k==='c'?nearC(o):o[2]===gi())).length;
 const guDong=()=>`<div class="form">${field('gu',GUL(),`<select id="gu" data-c="gu"><option value="">골라 주세요</option>${GU.map(g=>`<option ${P().gu===g?'selected':''}>${g}</option>`).join('')}</select>`)}${field('dong','읍·면·동',`<select id="dong" data-c="dong" ${gi()<0?'disabled':''}><option value="">골라 주세요</option>${gi()<0?'':GEO.d[gi()].map(d=>`<option ${P().dong===d[0]?'selected':''}>${d[0]}</option>`).join('')}</select>`)}</div>`;
 function office(){if(!isB())return officeN();const d=dg(),o=GEO.o.find(o=>o[0]==='o'&&o[2]===gi());if(!o)return '';const n=d&&P().gu+' '+d[0]+' 행정복지센터';
@@ -211,7 +211,7 @@ async function drawK(){const K=await kakao(),box=$('nbox'),msg=$('nmsg');if(!K&&
 const gp=[],fit=new K.LatLngBounds(),pin=(html,a,b,z)=>new K.CustomOverlay({map:kM,position:new K.LatLng(a,b),content:html,zIndex:z,clickable:true});
 if(none)for(const[i,c]of GEO.c.entries()){const b=document.createElement('button');b.className='kgu';b.textContent=GU[i];b.dataset.a='pgu';b.dataset.g=i;const la=c[0]-(isB()&&GU[i]==='서구'?.014:0),ln=c[1]-(isB()&&GU[i]==='기장군'?.045:0);gp.push(pin(b,la,ln,1));fit.extend(new K.LatLng(la,ln))}
 if(d){const b=document.createElement('div');b.className='kme';b.textContent=d[0];pin(b,d[1],d[2],5);fit.extend(new K.LatLng(d[1],d[2]))}
-const kl=none?[]:nearList().filter(x=>x.o[6]);kl.forEach(x=>fit.extend(new K.LatLng(x.o[6],x.o[7])));
+const kl=none?[]:nearList().filter(x=>x.o[6]);{const f=isB()||N.all||N.c?kl:kl.filter(x=>x.o[2]===gi()||!/전체/.test(x.o[5]));(f.length?f:kl).forEach(x=>fit.extend(new K.LatLng(x.o[6],x.o[7])))}
 if(none||N.i<0&&kl.length&&(N.all||N.c||!d)){kM.setBounds(fit);if(kM.getLevel()<4)kM.setLevel(4);if(isB()&&none&&kM.getLevel()>9)kM.setLevel(9);if(none&&!isB())spread(K,gp)}
 for(const x of kl){const b=document.createElement('button');b.className='kdot'+(x.i===N.i?' on':'');b.style.background=NC[x.o[0]][1];b.title=b.ariaLabel=x.o[1];b.dataset.a='npick';b.dataset.i=x.i;if(x.i===N.i)b.textContent=x.o[1];new K.CustomOverlay({map:kM,position:new K.LatLng(x.o[6],x.o[7]),content:b,zIndex:x.i===N.i?9:1,clickable:true})}}catch(e){box.innerHTML=nmap(gi()<0?[]:nearList());delete box.dataset.k}}
 /* ===== 지역 지원기관 ===== */
@@ -639,6 +639,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=94d833cc');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=d3256f22');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
