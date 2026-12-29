@@ -13,3 +13,5 @@
 
 행정구역: vuski/admdongkor 2026년 10월 1일판(통계청 행정구역 경계 기반)
 특수교육지원센터: 국립특수교육원 2026년 4월 1일 자료
+
+행정구역 자료 출처: 통계청 통계지리정보서비스(SGIS) 행정동 경계(공공누리 제1유형), vuski/admdongkor(CC BY 4.0, https://github.com/vuski/admdongkor)를 가공
