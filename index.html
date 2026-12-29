@@ -82,7 +82,7 @@ const regs=()=>`<div class="map" role="group" aria-label="지역">${RG.map(([k,n
 
 const devs=()=>R.dev.map(([n,t,a])=>`<div>${n?esc(n)+' ':''}${tel(t)}<div class="s">${esc(a)}</div></div>`).join('');
 const taxi=()=>R.taxi.map(([n,t,u])=>`<div>${esc(n)} ${tel(t)}${u?' · '+out(u,'누리집',''):''}</div>`).join('');
-const hosp=()=>R.hosp.length?R.hosp.map(([n,t])=>`<div>${esc(n)} ${tel(t)}</div>`).join(''):'<div>이 지역에는 지정 병원이 없습니다(2026년 6월 기준). 가까운 지역 병원에 물어보세요.</div>'+out(C.L.mbh[1],'전국 지정 병원 보기','');
+const hosp=()=>R.hosp.length?R.hosp.map(([n,t])=>`<div>${esc(n)} ${tel(t)}</div>`).join(''):'<div>이 지역에는 진료 중인 거점병원이 아직 없습니다(보건복지부 2026년 6월 목록). 새로 지정되어 준비 중인 병원이 있을 수 있으니 129에 물어보세요.</div>'+out(C.L.mbh[1],'전국 지정 병원 보기','');
 const edu=()=>R.ctr.length?`<div><a href="#here-centers">${esc(R.s)} 특수교육지원센터 ${R.ctr.length}곳 보기</a></div>`:`<div>${R.edu?out(R.edu,R.s+'교육청 누리집',''):''}에서 ‘특수교육지원센터’를 찾아 전화하세요.</div>`;
 const RX={dev:['우리 지역 장애아동·발달장애인지원센터',devs],taxi:['우리 지역 콜센터',taxi],hosp:['우리 지역 지정 병원',hosp],edu:['우리 지역 특수교육지원센터',edu]};
 
