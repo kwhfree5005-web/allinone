@@ -39,5 +39,11 @@
   ]
  ],
  "hosp": [],
- "notes": []
+ "notes": [],
+ "card": [
+  [
+   "치료지원카드",
+   "https://ulsanedu.nhdream.co.kr/security/loginForm"
+  ]
+ ]
 }

@@ -57,5 +57,11 @@
   ]
  ],
  "hosp": [],
- "notes": []
+ "notes": [],
+ "card": [
+  [
+   "행복카드",
+   "https://dge.nhdream.co.kr/security/loginForm"
+  ]
+ ]
 }

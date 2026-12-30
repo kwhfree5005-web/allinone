@@ -111,5 +111,11 @@
   ]
  ],
  "hosp": [],
- "notes": []
+ "notes": [],
+ "card": [
+  [
+   "디딤카드",
+   "https://cne.nhdream.co.kr/security/loginForm"
+  ]
+ ]
 }
