@@ -86,7 +86,7 @@ const allC=()=>GEO.o.filter(o=>o[0]==='c'&&/전체/.test(o[5]));
 /* 지역 고르기 */
 const face=k=>k==='busan'?'img/deungdae-hello.webp':`img/r/${k}.svg`;
 const LM={incheon:'강화 고인돌',seoul:'숭례문',gyeonggi:'수원화성',gangwon:'울산바위',chungnam:'정림사지 석탑',sejong:'이응다리',chungbuk:'도담삼봉',gyeongbuk:'첨성대',jeonbuk:'마이산',daejeon:'한빛탑',daegu:'83타워',ulsan:'반구대 암각화',jngj:'무등산',jeju:'돌하르방',gyeongnam:'촉석루',busan:'등대'};
-const chooser=()=>`<div class="ch"><div class="in"><h1>어느 지역에<br>사세요?</h1><p>안녕하세요, 보니입니다. 앞서간 사람이 산길에 묶어 둔 리본처럼 다음 길을 알려 드립니다.</p></div><img src="img/boni-branch.svg" alt="나뭇가지에 묶인 분홍 리본 캐릭터 보니"></div><div class="in"><div class="rgs" role="group" aria-label="지역">${RGS.map(([k,n])=>`<button data-a="rg" data-k="${k}" aria-pressed="${k===rk}"><img src="${face(k)}" alt="" width="92" height="104"><b>${n}</b><small>${LM[k]}</small></button>`).join('')}</div><details class="nb"><summary>지역 저장 안내</summary><p>고른 지역은 이 기기에만 기억하고, 언제든 바꿀 수 있습니다.</p></details></div>`;
+const chooser=()=>`<div class="ch"><div class="in"><h1>어느 지역에<br>사세요?</h1><p>안녕하세요, 보니입니다. 앞선 사람이 산길에 묶어 둔 리본처럼 다음 길을 알려 드립니다.</p></div><img src="img/boni-branch.svg" alt="나뭇가지에 묶인 분홍 리본 캐릭터 보니"></div><div class="in"><div class="rgs" role="group" aria-label="지역">${RGS.map(([k,n])=>`<button data-a="rg" data-k="${k}" aria-pressed="${k===rk}"><img src="${face(k)}" alt="" width="92" height="104"><b>${n}</b><small>${LM[k]}</small></button>`).join('')}</div><details class="nb"><summary>지역 저장 안내</summary><p>고른 지역은 이 기기에만 기억하고, 언제든 바꿀 수 있습니다.</p></details></div>`;
 /* 그 지역에만 있는 서비스: 별 표시를 달아 따로 보여 줍니다 */
 const star='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2l3 6.500 7 .9-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.9Z"/></svg>';
 const ownB=()=>`<span class="only">${star}${RS()}만의 서비스</span>`;
@@ -662,6 +662,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=30a1b020');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=30a1b021');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
