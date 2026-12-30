@@ -77,7 +77,7 @@ const offDc=o=>o[0]==='d'&&/^장애아(전문|통합) · /.test(o[5]||'');
 /* 가맹점 조회가 아니라 교육청 문서로 받은 지역: 기준 시기, 자료 이름 */
 const TDOC={daejeon:['2026년 3월·8월','대전 특수교육지원센터 자료(2026. 3.·8.)'],jeju:['2026년 3월 1일','제주 교육지원청 안내(2026. 3. 1.)']};
 const offT=o=>o[0]==='t'&&/^교육청 치료지원/.test(o[5]||'');
-const thx=()=>isB()||!rk?'':`<h3>교육청 치료지원 제공기관</h3>${R.card?`<div class="row" style="margin-top:8px">${R.card.map(([n,u])=>ext(u,esc(n)+' 가맹점 조회')).join('')}</div><p class="s" style="margin-top:8px">교육청 치료지원비를 쓸 수 있는 곳을 모두 볼 수 있습니다. 열린 화면에서 ‘가맹점 조회’나 ‘제공기관’을 누르세요.</p>`:GEO.o.some(offT)?'<p>교육청 치료지원비를 쓸 수 있는 곳을 ‘지원기관 찾기’의 우리 동네 목록에 넣었습니다. 가기 전에 기관이나 특수교육지원센터에 전화로 확인하세요.</p>':'<p>교육지원청마다 목록이 따로 있습니다. 담당 특수교육지원센터에 전화해 “치료지원 제공기관 목록”을 물어보세요.</p>'}${rk==='jngj'?'<p class="s">전남 시·군은 담당 특수교육지원센터에 목록을 물어보세요.</p>':''}`;
+const thx=()=>isB()||!rk?'':`<h3>교육청 치료지원 제공기관</h3>${R.card?`<div class="row" style="margin-top:8px">${R.card.map(([n,u])=>ext(u,esc(n)+' 가맹점 조회')).join('')}</div><p class="s" style="margin-top:8px">교육청 치료지원비를 쓸 수 있는 곳을 모두 볼 수 있습니다. 열린 화면에서 ‘가맹점 조회’나 ‘제공기관’을 누르세요.</p>`:GEO.o.some(offT)?'<p>교육청 치료지원비를 쓸 수 있는 곳을 ‘지원기관 찾기’의 우리 동네 목록에 넣었습니다. 가기 전에 기관이나 특수교육지원센터에 전화로 확인하세요.</p>':'<p>교육지원청마다 목록이 따로 있습니다. 담당 특수교육지원센터에 전화해 “치료지원 제공기관 목록”을 물어보세요.</p>'}${rk==='jngj'?'<p class="s">전남 꿈-그린카드는 방과후 학원에서도 씁니다. 치료지원을 받을 수 있는지 기관이나 특수교육지원센터에 확인하세요.</p>':''}`;
 const rx=a=>{if(a.id==='therapy')return thx();if(!a.r_||!rk)return '';const li=l=>`<ul class="list">${l.map(([n,t,x])=>`<li><b>${n}</b>${x?` <span class="s">${x}</span>`:''}<div>${call(t)}</div></li>`).join('')}</ul>`;
 return a.r_==='dev'?`<h3>우리 지역 장애아동·발달장애인지원센터</h3>${li(R.dev.map(([n,t,z])=>[n||R.s+'센터',t,z]))}`:a.r_==='taxi'?`<h3>우리 지역 콜센터</h3>${li(R.taxi.map(([n,t])=>[n,t]))}`:a.r_==='hosp'?`<h3>우리 지역 거점병원</h3>${R.hosp.length?li(R.hosp):`<p>${NOH}</p>`}`:a.r_==='edu'?`<h3>특수교육지원센터</h3>${gi()<0?'<p><a href="#near">사는 곳을 고르면</a> 담당 센터가 나옵니다.</p>':li(myC().map(c=>[c[0],c[1]]))}`:''};
 const NOH='이 지역에는 진료 중인 거점병원이 아직 없습니다(보건복지부 2026년 6월 목록). 새로 지정되어 준비 중인 병원이 있을 수 있으니 129에 물어보세요.';
@@ -656,6 +656,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=30a1b016');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=30a1b017');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
