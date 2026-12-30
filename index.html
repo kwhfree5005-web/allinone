@@ -147,6 +147,9 @@ body.nr #side,body.nr #fbs,body.nr #bar button[data-a=menu]{display:none!importa
 .wc .form{max-width:620px}.wf li .t{font-size:24px;line-height:1;text-decoration:none;padding:0;min-width:40px}.wc .wf{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;max-width:620px}.wf li{display:grid;grid-template-columns:118px minmax(0,1fr) 62px 44px;gap:8px;align-items:center}.wa{font-weight:700;color:var(--blue);white-space:nowrap}.wf [aria-invalid]{border-color:#c62f2f}.we{color:#b32424;font-size:14px;font-weight:600;margin:4px 0}.wf .we{grid-column:1/-1}.wgo{margin-top:14px;min-height:52px;width:100%;max-width:620px;font-size:18px}
 .wh3{margin:22px 0 8px;font-size:19px}.wh3 span{color:var(--blue)}.wl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}.wl+.b{margin-top:10px}.wi,.wg{border:1.5px solid var(--line);border-radius:12px;background:#fff}.wi summary,.wg>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:9px 16px;cursor:pointer;list-style:none;line-height:1.4}.wi summary::-webkit-details-marker,.wg>summary::-webkit-details-marker{display:none}.wi summary::after,.wg>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--blue);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.wi[open]>summary::after,.wg[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.wi small{display:block;font-size:14px;color:var(--soft)}.wi>div{padding:0 16px 14px}.wi>div p{margin:0 0 8px}.wi[open]{border-color:#8fb9ec}.wg>summary span{margin-left:auto;color:var(--blue);font-weight:700}.wg[open]{grid-column:1/-1}.wg>.wl,.wg>.b{margin:0 12px 12px}
 @media(max-width:679px){.wf li{grid-template-columns:92px minmax(0,1fr) 56px 36px;gap:4px 6px}.wf li .t{min-width:36px}.wf li>select,.wf li>input{padding-inline:8px}}
+/* PC 첫 화면을 한 화면에 맞추기(fitSc) */
+@media(min-width:941px){.hero .sc{width:100%;margin-top:6px}.sc .pr{height:42.72%}.sc .fam{width:calc(22%*var(--s));left:calc(50.15% - 11%*var(--s))}.nd circle,.nd text,.nd path+circle~path{transform-box:fill-box;transform-origin:50% 50%;transform:scaleX(var(--s))}}
+@media(min-width:941px) and (max-height:820px){.hero{padding-top:14px}.hero h1{font-size:36px}.hero p{margin:4px 0 8px}.hero .go{margin-top:8px}}
 /* 누르면 펼쳐지는 안내 버튼 */
 .nb{margin:8px 0}.nb>summary{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 14px 5px 10px;border-radius:20px;background:var(--tint);color:#0b4ea8;font-size:14px;font-weight:600;line-height:1.35;cursor:pointer;list-style:none}.nb>summary::-webkit-details-marker{display:none}.nb>summary::before{content:"i";flex:none;width:19px;height:19px;border-radius:50%;background:#0b5fd3;color:#fff;font:700 13px/19px Georgia,serif;text-align:center}.nb[open]>summary{background:#0b5fd3;color:#fff}.nb[open]>summary::before{background:#fff;color:#0b5fd3}.nb>p{margin:8px 0 4px;padding:10px 14px;border-radius:10px;background:var(--tint);font-size:15px}footer .nb{margin:0}
 /* 지역만의 서비스 강조 표시 */
@@ -159,10 +162,10 @@ body.nr #side,body.nr #fbs,body.nr #bar button[data-a=menu]{display:none!importa
 .sc .fam{left:38.4%;width:23.5%;aspect-ratio:960/465;top:97.2%;transform:translateY(-95.5%);filter:drop-shadow(0 4px 6px #0a4cc040)}.fam img{position:absolute;inset:0;width:100%;height:100%}.fam .mc{left:23.44%;top:27.96%;width:22.92%;height:auto;bottom:auto}
 .sc .nd{inset:0;width:100%;height:100%;pointer-events:auto}.nd a{cursor:pointer}.nd text{font-weight:700;font-size:19px;fill:#fff;text-anchor:middle}.nd text.on{font-weight:800}.nd a:hover text,.nd a:focus text{text-decoration:underline}
 .map{margin-top:0}
-@media(max-width:940px){.sc{aspect-ratio:1000/422}.sc .bg{top:-33.2%;height:142.2%}.sc .nd{display:none}.sc .fam{width:41%;left:29.5%}}
+@media(max-width:940px){.sc{aspect-ratio:1000/422}.sc .pr{height:40.29%}.sc .bg{top:-33.2%;height:142.2%}.sc .nd{display:none}.sc .fam{width:41%;left:29.5%}}
 .kdot,.kgu{white-space:nowrap}
 @media(max-width:679px){#bar b .rn{white-space:normal;font-size:.94em;line-height:1.2}}
 </style>
-<script src="app.js?v=30a1b024"></script>
+<script src="app.js?v=30a1b025"></script>
 </body>
 </html>
