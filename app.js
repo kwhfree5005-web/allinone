@@ -44,14 +44,16 @@ const LB=['y','p','b'];let LV={},LW=0;
 const loB=x=>String(x||'').replace(/[<>"]/g,''),short=g=>rk==='jngj'?(/^(동|서|남|북|광산)구$/.test(g)?'광주':'전남'):R.s;
 const ps=(K,q,pg)=>new Promise(r=>{try{new K.services.Places().keywordSearch(q,(d,st)=>r(st===K.services.Status.OK?d:[]),{page:pg,size:15})}catch(e){r([])}});
 const guOf=ad=>{const w=ad.split(' ');return GU.findIndex(g=>w.slice(1,3).includes(g)||rk==='sejong')};
+/* 교육청이 가린 휴대전화 번호는 다른 곳에서 찾아 채우지 않습니다 */
+const tel0=x=>/^01/.test(x||'')?'':loB(x);
 const nmz=x=>x.replace(/[\s()·,.&]|주식회사/g,'');
-function addPl(k,l,re,g){let n=0;for(const x of l){const ad=loB(x.address_name),i=guOf(ad+' '),la=+x.y,ln=+x.x;if(i<0||g!==undefined&&i!==g||km(la,ln,GEO.c[i][0],GEO.c[i][1])>250)continue;if(re&&!re.test(x.category_name+' '+x.place_name))continue;const nm=loB(x.place_name),kd=kindP(k,nm,x.category_name);if(!kd)continue;const du=GEO.o.find(o=>nmz(o[1])===nmz(nm)&&o[2]===i);if(du){if(!du[6]){du[6]=la;du[7]=ln;du[4]=du[4]||loB(x.phone)}continue}GEO.o.push([kd,nm,i,loB(x.road_address_name||ad),loB(x.phone),loB(x.category_name.split('>').pop().trim()),la,ln]);n++}return n}
+function addPl(k,l,re,g){let n=0;for(const x of l){const ad=loB(x.address_name),i=guOf(ad+' '),la=+x.y,ln=+x.x;if(i<0||g!==undefined&&i!==g||km(la,ln,GEO.c[i][0],GEO.c[i][1])>250)continue;if(re&&!re.test(x.category_name+' '+x.place_name))continue;const nm=loB(x.place_name),kd=kindP(k,nm,x.category_name);if(!kd)continue;const du=GEO.o.find(o=>nmz(o[1])===nmz(nm)&&o[2]===i);if(du){if(!du[6]){du[6]=la;du[7]=ln;du[4]=du[4]||tel0(x.phone)}continue}GEO.o.push([kd,nm,i,loB(x.road_address_name||ad),loB(x.phone),loB(x.category_name.split('>').pop().trim()),la,ln]);n++}return n}
 async function live(g){if(g<0||LV['g'+g])return;const at=rk,K=await kakao();if(at!==rk||LV['g'+g])return;LV['g'+g]=1;if(!K?.services){LV['d'+g]=1;return liveUp(g)}LW++;const pre=short(GU[g])+' '+(rk==='sejong'?'':GU[g]);
 const keys=Object.keys(LQ).filter(k=>isB()?LB.includes(k):true);let n=0;
 await Promise.all(keys.flatMap(k=>LQ[k].map(async([q,re])=>{for(let p=1;p<=(k==='t'||k==='o'?3:1);p++){const l=await ps(K,pre+' '+q,p);if(at!==rk)return;n+=addPl(k,l,re,g);if(l.length<15)break}})));
 if(at===rk)await Promise.all(GEO.o.filter(o=>o[0]==='c'&&!o[6]&&nearC(o)).map(o=>new Promise(r=>{try{new K.services.Geocoder().addressSearch(R.f+' '+o[3].replace(/[,(].*$/,''),(d,st)=>{if(st===K.services.Status.OK&&d[0]){o[6]=+d[0].y;o[7]=+d[0].x}r()})}catch(e){r()}})));
 /* 교육청에 등록된 치료지원 기관의 위치 찾기: 이름으로 찾고, 없으면 번지까지 있는 주소로 찾습니다 */
-if(at===rk)await Promise.all(GEO.o.filter(o=>offT(o)&&o[2]===g&&!o[6]).map(async o=>{const l=await ps(K,pre+' '+o[1],1),x=l.find(x=>guOf(loB(x.address_name)+' ')===g&&nmz(loB(x.place_name))===nmz(o[1]));if(x){o[6]=+x.y;o[7]=+x.x;o[4]=o[4]||loB(x.phone);return}
+if(at===rk)await Promise.all(GEO.o.filter(o=>offT(o)&&o[2]===g&&!o[6]).map(async o=>{const l=await ps(K,pre+' '+o[1],1),x=l.find(x=>guOf(loB(x.address_name)+' ')===g&&nmz(loB(x.place_name))===nmz(o[1]));if(x){o[6]=+x.y;o[7]=+x.x;o[4]=o[4]||tel0(x.phone);return}
 const a=o[3].match(/^.*?(로|길) ?\d+(-\d+)?(?= |$)/)?.[0];if(a&&!/(로|길) ?\d+(층|호)/.test(o[3]))await new Promise(r=>{try{new K.services.Geocoder().addressSearch(R.f+' '+a,(d,st)=>{if(st===K.services.Status.OK&&d[0]){o[6]=+d[0].y;o[7]=+d[0].x}r()})}catch(e){r()}})}));
 LW--;SI=null;if(at===rk){LV['d'+g]=1;liveUp(g)}}
 /* 찾은 결과를 화면에 넣습니다. 고르기 상자나 입력 칸을 쓰는 중이면 그 칸은 두고 기관 부분만 바꿉니다 */
@@ -175,7 +177,7 @@ const km=(a,b,c,d)=>Math.hypot((a-c)*110.9,(b-d)*91);
 let N={c:'',i:-1,n:6,all:false,z:1};
 function nearList(){const g=gi(),d=dg();
 let l=GEO.o.map((o,i)=>({i,o,near:o[0]==='c'?nearC(o):o[2]===g})).filter(x=>(N.all||x.near)&&(!N.c||x.o[0]===N.c));
-if(d)for(const x of l)x.k=x.o[6]?km(d[1],d[2],x.o[6],x.o[7]):999;return d?l.sort((a,b)=>a.k-b.k):isB()?l:l.sort((a,b)=>/전체/.test(a.o[5])-/전체/.test(b.o[5])||offT(b.o)-offT(a.o))}
+if(d)for(const x of l)x.k=x.o[6]?km(d[1],d[2],x.o[6],x.o[7]):999;return d?l.sort((a,b)=>a.k-b.k):isB()?l:l.sort((a,b)=>/전체/.test(a.o[5])-/전체/.test(b.o[5])||(N.c==='t'?offT(b.o)-offT(a.o):(b.o[0]==='c')-(a.o[0]==='c')))}
 const cnt=k=>GEO.o.filter(o=>o[0]===k&&(k==='c'?nearC(o):o[2]===gi())).length;
 const guDong=()=>`<div class="form">${field('gu',GUL(),`<select id="gu" data-c="gu"><option value="">골라 주세요</option>${GU.map(g=>`<option ${P().gu===g?'selected':''}>${g}</option>`).join('')}</select>`)}${field('dong','읍·면·동',`<select id="dong" data-c="dong" ${gi()<0?'disabled':''}><option value="">골라 주세요</option>${gi()<0?'':GEO.d[gi()].map(d=>`<option ${P().dong===d[0]?'selected':''}>${d[0]}</option>`).join('')}</select>`)}</div>`;
 function office(){if(!isB())return officeN();const d=dg(),o=GEO.o.find(o=>o[0]==='o'&&o[2]===gi());if(!o)return '';const n=d&&P().gu+' '+d[0]+' 행정복지센터';
@@ -206,7 +208,7 @@ function near(){const g=gi(),l=g<0?[]:nearList();if(g>=0)setTimeout(()=>live(g))
 ${g>=0&&!isB()&&N.c==='t'?`<div class="card" style="margin:0 0 14px">${thx()}${l.some(x=>offT(x.o))?'<p class="s" style="margin-top:8px">아래 목록에서 ‘교육청 치료지원카드 가맹점’이라고 적힌 곳이 교육청에 등록된 기관입니다(2026년 12월 30일 조회). 나머지는 카카오에서 찾은 곳입니다.</p>':'<p class="s" style="margin-top:8px">아래는 카카오에서 찾은 곳이라 교육청 치료지원비를 쓸 수 없는 곳도 있습니다.</p>'}</div>`:''}
 <div class="${g<0?'':'nwrap'}"><div class="nmap"><div id="nbox">${nmap(l)}</div><div id="nmsg"></div>${g<0?'':`<div class="row" style="margin-top:8px"><button class="b p ngo" data-a="nlist">기관 목록 보기</button><button class="b" data-a="nzoom" data-v="2">크게</button><button class="b" data-a="nzoom" data-v=".5" ${N.z<=1?'disabled':''}>작게</button><label class="ckl"><input type="checkbox" id="nall" data-c="nall" ${N.all?'checked':''}>${RS()} 전체 보기</label></div>`}</div>
 ${g<0?'':`<div id="nlist"><ul class="list nl">${l.slice(0,N.n).map(ncard).join('')||'<li>'+(LV['g'+g]||isB()?'여기에서 찾은 기관이 없습니다. 다른 종류를 고르거나 카카오맵에서 찾아 보세요.':'기관을 찾는 중입니다. 카카오 지도가 켜지면 나옵니다.')+'</li>'}</ul>${l.length>N.n?`<button class="b" data-a="nmore">${Math.min(6,l.length-N.n)}곳 더 보기</button>`:''}</div>`}</div>
-${g<0?'':`<h3 style="margin-top:16px">카카오맵에서 더 찾기</h3><div class="row" style="margin-top:8px">${[['장애인복지관','장애인복지관'],['언어치료','언어·놀이치료'],['발달센터','발달센터'],['장애인주간보호센터','주간보호'],['소아재활','소아재활 병원'],['정신건강의학과','정신건강의학과'],['보건소','보건소'],['특수학교','특수학교']].map(([q,n])=>ext('https://map.kakao.com/link/search/'+encodeURIComponent(short(P().gu)+' '+(rk==='sejong'?'':P().gu)+' '+q),n)).join('')}</div>`}<p class="s" style="margin-top:12px">${isB()?'2026 부산특수교육 운영계획, 부산시 장애어린이집 현황(2026. 9.), 마중물 치료지원 제공기관 목록(2026. 12.) 등 공개 자료 기준입니다. 주간이용시설, 병원, 보건소는 카카오맵에서 찾은 결과입니다.':'특수교육지원센터는 국립특수교육원 자료(2026. 4. 1.)이고, 나머지는 카카오맵에서 찾은 결과입니다. 바우처를 쓸 수 있는 곳인지, 지금 문을 여는지 전화로 확인하세요. 특수학급이 있는 학교는 학교알리미에서 찾을 수 있습니다.'}</p></section>${g<0?'':services()}`)}
+${g<0?'':`<h3 style="margin-top:16px">카카오맵에서 더 찾기</h3><div class="row" style="margin-top:8px">${[['장애인복지관','장애인복지관'],['언어치료','언어·놀이치료'],['발달센터','발달센터'],['장애인주간보호센터','주간보호'],['소아재활','소아재활 병원'],['정신건강의학과','정신건강의학과'],['보건소','보건소'],['특수학교','특수학교']].map(([q,n])=>ext('https://map.kakao.com/link/search/'+encodeURIComponent(short(P().gu)+' '+(rk==='sejong'?'':P().gu)+' '+q),n)).join('')}</div>`}<p class="s" style="margin-top:12px">${isB()?'2026 부산특수교육 운영계획, 부산시 장애어린이집 현황(2026. 9.), 마중물 치료지원 제공기관 목록(2026. 12.) 등 공개 자료 기준입니다. 주간이용시설, 병원, 보건소는 카카오맵에서 찾은 결과입니다.':'특수교육지원센터는 국립특수교육원 자료(2026. 4. 1.)이고, '+(GEO.o.some(offT)?'치료지원카드 가맹점은 교육청 치료지원카드 누리집 자료(2026. 12. 30.)입니다. ':'')+'나머지는 카카오맵에서 찾은 결과입니다. 바우처를 쓸 수 있는 곳인지, 지금 문을 여는지 전화로 확인하세요. 특수학급이 있는 학교는 학교알리미에서 찾을 수 있습니다.'}</p></section>${g<0?'':services()}`)}
 /* 카카오 지도: 등록된 주소(github.io)에서만 켜지고, 안 되면 위 그림 지도를 그대로 씁니다 */
 let kP=null,kM=null;
 const kakao=()=>kP??=new Promise(r=>{if(!KAKAO_KEY||location.hostname!=='kwhfree5005-web.github.io')return r(null);const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+KAKAO_KEY;s.onload=()=>{try{window.kakao.maps.load(()=>{const K=window.kakao.maps;kP=Promise.resolve(K);r(K);if(location.hash==='#near')drawK()})}catch(e){r(null)}};s.onerror=()=>r(null);document.head.append(s);setTimeout(r,8000,null)});
@@ -647,6 +649,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=30b1t001');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=30b1t002');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
