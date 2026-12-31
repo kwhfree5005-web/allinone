@@ -8,6 +8,8 @@
 - `data/regions/` 지역별 대표 연락처
 - `data/geo/` 지역별 시·군·구, 읍·면·동, 특수교육지원센터와 관할
 - `data/busan-own.json` 부산 자료(부산 생애길잡이와 같은 내용)
+- 전국(`kr`): 지역을 정하지 않는 화면. 따로 만든 자료 없이 `data/regions/`를 모아 쓰고, 기관은 고른 시·도의 `data/geo/`만 받음
+- `tools/code.gs` 커뮤니티 저장소(구글 Apps Script) 3판. 사진·PDF는 관리자 드라이브에 비공개로 두고, 공개한 것만 사이트로 보냄
 - `data/lang.json` 외국어 표
 - `img/boni-*.webp` 보니 그림. 화면 머리의 둥근 얼굴(check, memo, cal, letter, scrap, idea, box 등)과 배경 없는 온몸(ribbon, rest, map, jump, go). 한 화면에 같은 그림을 두 번 쓰지 않음
 - `img/r/` 지역 풍경과 캐릭터
