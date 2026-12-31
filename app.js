@@ -150,9 +150,9 @@ const sel3=(id,k,l,no,yes)=>field(id,l,`<select id="${id}" data-c="flt" data-k="
 const FG={check:'발달 확인',early:'어린이집·유치원',assess:'특수교육 선정·배치',school:'학교 교육서비스',career:'진로·직업'};
 function fit(){const age=fAge(),l=A.filter(a=>fits(a,age)),gl=(o,k)=>Object.keys(o).map(g=>[o[g],l.filter(a=>k(a)===g)]).filter(x=>x[1].length),box=x=>`<div class="bix">${x.map(([n,a])=>`<div class="card"><h3>${n}</h3><ul>${a.map(a=>`<li><a href="#${a.s}-apply" data-a="goto" data-id="${a.id}">${a.n}</a></li>`).join('')}</ul></div>`).join('')}</div>`,c=CT.find(c=>P().gu&&c[2].split(' ').includes(P().gu));
 const ed=gl(FG,a=>BG[a.g]?'':a.s),so=gl(BG,a=>a.g);
-return page('나에게 맞는 서비스','나이와 상황을 고르면 신청할 수 있는 것만 모아 보여 줍니다.',`<section class="card"><div class="form">${field('fa','만 나이',`<input id="fa" type="number" min="0" max="120" inputmode="numeric" data-c="flt" data-k="age" value="${age??''}">`)}${sel3('fr','r','장애 등록','아직 안 했어요','했어요')}${sel3('ft','t','특수교육대상자 선정','아직 안 됐어요','됐어요')}${sel3('fi','i','기초수급·차상위','아니에요','맞아요')}</div><div style="margin-top:12px">${guDong()}</div><p class="s" style="margin-top:8px">${l.length}개를 찾았습니다. 최종 대상 여부는 접수 기관이 정합니다.</p></section>
+return page('나에게 맞는 서비스','나이와 상황을 고르면 신청할 수 있는 것만 모아 보여 줍니다.',`<section class="card"><div class="form">${field('fa','만 나이',`<input id="fa" type="number" min="0" max="120" inputmode="numeric" data-c="flt" data-k="age" value="${age??''}">`)}${sel3('fr','r','장애 등록','아직 안 했어요','했어요')}${sel3('ft','t','특수교육대상자 선정','아직 안 됐어요','됐어요')}${sel3('fi','i','기초수급·차상위','아니에요','맞아요')}</div><div style="margin-top:12px">${guDong()}</div><p class="s" style="margin-top:8px">${l.length}개를 찾았습니다. 최종 대상 여부는 접수 기관이 정합니다.</p><div class="fgb"><button class="b p" data-a="fgen">${GW.f?'일반복지서비스 보기':'일반복지서비스도 함께 조회하기'}</button><p class="s">가족사항을 추가하면 장애와 관계없이 온 가족이 받을 수 있는 서비스도 찾아 드립니다.</p></div></section>
 ${ed.length?`<section><h2>교육서비스</h2>${box(ed)}</section>`:''}${so.length?`<section><h2>사회서비스</h2>${box(so)}</section>`:''}
-${gi()<0?'':office()}${c?`<section class="card"><h2>우리 동네 특수교육지원센터</h2>${myC().map(c=>`<p><b>${c[0]}</b> ${call(c[1])}</p>`).join('')}</section>`:''}`)}
+${gi()<0?'':office()}${c?`<section class="card"><h2>우리 동네 특수교육지원센터</h2>${myC().map(c=>`<p><b>${c[0]}</b> ${call(c[1])}</p>`).join('')}</section>`:''}${GW.f?gen(1):''}`)}
 let BK='';
 const benAll=()=>A.filter(a=>BG[a.g]);
 const ckd=a=>CHK[a.id]||BASE,oldA=a=>+ckd(a).slice(0,4)<new Date().getFullYear();
@@ -352,14 +352,15 @@ ${nw.length?`<div class="wl" style="margin-top:14px">${nw.map(([n,t])=>`<details
 ${[[0,rk==='sejong'?'세종시':gn],[1,RS()+' 전체'],[2,'전국 공통']].map(([v,n])=>{const q=l.filter(o=>o.lv===v);return q.length?`<h3 class="wh3">${n} <span>${q.length}</span></h3>${wList('a'+v,q)}`:v===2||rk==='sejong'&&v===1?'':`<h3 class="wh3">${n} <span>0</span></h3><p class="s">${gi()<0&&v===0?'':'조건에 맞는 서비스가 목록에 없습니다.'}</p>`}).join('')}</section>
 ${no.length?`<section><h2>이런 상황이면 더 받을 수 있습니다</h2><div class="wl">${WC.map((n,c)=>{const q=no.filter(o=>o.x[5].includes(c));return q.length?`<details class="wg" data-wg="${c}" ${GW.o['g'+c]?'open':''}><summary><b>${c===10?'그 밖의 특별한 상황(피해, 질환, 입양, 장례 등)':n}</b><span>${q.length}개</span></summary>${GW.o['g'+c]?wList('c'+c,q):''}</details>`:''}).join('')}</div></section>`:''}
 <section class="row">${ext('https://www.bokjiro.go.kr','복지로에서 내 소득으로 모의계산하기')}${call('129')}</section>`}
-function gen(){const p=P();if(!p.fam.length)p.fam=[{n:'본인',b:'',a:-1,y:''}];
-return `<section class="card wc"><h2>우리 가족이 받을 수 있는 일반 복지</h2><p style="margin:6px 0 14px">장애와 관계없이 신청할 수 있는 서비스를 가족 나이와 사는 곳으로 한 번에 찾습니다.</p>
-<div class="form">${field('gu','사는 '+GUL(),`<select id="gu" data-c="gu"><option value="">골라 주세요</option>${GU.map(g=>`<option ${p.gu===g?'selected':''}>${g}</option>`).join('')}</select>`,1)}</div>
+/* 맞춤 조회 화면에서도 엽니다(f=1). 그 화면에는 사는 곳 칸이 이미 있어 번호(id)를 다르게 씁니다 */
+function gen(f){const p=P(),gid=f?'gu2':'gu';if(!p.fam.length)p.fam=[{n:'본인',b:'',a:-1,y:''}];
+return `<section class="card wc" id="wcard"><h2 tabindex="-1">우리 가족이 받을 수 있는 일반 복지</h2><p style="margin:6px 0 14px">장애와 관계없이 신청할 수 있는 서비스를 가족 나이와 사는 곳으로 한 번에 찾습니다.</p>
+<div class="form">${field(gid,'사는 '+GUL(),`<select id="${gid}" data-c="gu"><option value="">골라 주세요</option>${GU.map(g=>`<option ${p.gu===g?'selected':''}>${g}</option>`).join('')}</select>`,1)}</div>
 <h3 style="margin:18px 0 6px">가족</h3><ul class="wf">${p.fam.map((m,i)=>`<li><select id="wr-${i}" data-c="wfr" data-i="${i}" aria-label="관계">${WREL.map(r=>`<option ${r===m.n?'selected':''}>${r}</option>`).join('')}</select><input id="wb-${i}" data-c="wfb" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="생년월일 또는 나이" aria-label="생년월일 또는 나이" value="${esc(GW.e[i]??wVal(m))}" ${GW.e[i]!==undefined?'aria-invalid="true"':''}><span class="wa">${GW.e[i]!==undefined?'':wAge(m)>=0?'만 '+wAge(m)+'세':''}</span><button class="t" data-a="wdel" data-i="${i}" aria-label="${esc(m.n)} 지우기" ${p.fam.length<2?'hidden':''}>×</button>${GW.e[i]!==undefined?'<p class="we" role="alert">20190512처럼 여덟 자리로 쓰거나, 나이만 7처럼 써 주세요.</p>':''}</li>`).join('')}</ul>
 <div class="row"><button class="b" data-a="wadd" ${p.fam.length>=12?'disabled':''}>가족 추가</button></div>
 <h3 style="margin:18px 0 6px">해당하는 것을 모두 고르세요</h3><div class="chips" role="group" aria-label="해당 사항">${WC.slice(0,10).map((n,i)=>`<button data-a="wc" data-i="${i}" aria-pressed="${p.fc.includes(i)}">${n}</button>`).join('')}</div>
 <button class="b p wgo" data-a="wgo">한 번에 조회하기</button>${GW.w?`<p class="we" role="alert">${GW.w}</p>`:''}<details class="nb"><summary>입력한 내용은 어디에 저장되나요</summary><p>이 기기에만 저장되고 다른 곳으로 보내지 않습니다. 기록장을 백업하면 백업 파일에 함께 담깁니다.</p></details></section>${wRes()}`}
-const wLoad=()=>{const k=rk;GW.er=0;return Promise.all(['nation',k].map(async f=>{WF[f]??=await getJ0('data/welfare/'+f+'.json')})).catch(()=>{GW.er=1}).then(()=>{if(rk===k&&/-gen$/.test(location.hash))render()})};
+const wLoad=()=>{const k=rk;GW.er=0;return Promise.all(['nation',k].map(async f=>{WF[f]??=await getJ0('data/welfare/'+f+'.json')})).catch(()=>{GW.er=1}).then(()=>{if(rk===k&&(/-gen$/.test(location.hash)||location.hash==='#fit'))render()})};
 /* 이전·다음 단계로 넘기기: 보고 있던 탭(할 일·조회하기·신청하기)을 그대로 이어 갑니다 */
 const near2=(s,t)=>{const i=S.indexOf(s);return [S[i-1],S[i+1]].map(x=>x&&{n:x.m,h:'#'+x.id+(t?'-'+t:'')})};
 const stNav=(s,t,c)=>{const [p,n]=near2(s,t);return `<nav class="${c} noprt" aria-label="단계 넘기기">${p?`<a href="${p.h}" class="pv"><i aria-hidden="true">‹</i><span><small>이전 단계</small><b>${p.n}</b></span></a>`:''}${n?`<a href="${n.h}" class="nx"><span><small>다음 단계</small><b>${n.n}</b></span><i aria-hidden="true">›</i></a>`:''}</nav>`};
@@ -665,6 +666,7 @@ admout(){B.adm=false;B.pw='';B.all=[];render();scrollTo(0,0)},
 'memo-new':()=>memoAsk(),'memo-edit':(e,d)=>memoAsk(OW(d.id).memos.find(m=>m.id===d.id),d.back),'memo-pin'(e,d){const m=OW(d.id).memos.find(m=>m.id===d.id);m.pin=!m.pin;OW(d.id).up=Date.now();store();render()},'memo-del':(e,d)=>withUndo('메모를 지웠습니다',()=>{const o=OW(d.id);o.memos=o.memos.filter(m=>m.id!==d.id);o.up=Date.now()}),
 tpl(){const x=$('d-x'),s=S.find(s=>s.id===$('d-s').value);if(!s)return;x.value=(x.value?x.value+'\n\n':'')+s.tpl;x.dispatchEvent(new Event('input',{bubbles:true}));x.focus()},
 'scrap-link':(e,d)=>addScrap(L[d.id][0],L[d.id][1],L[d.id][2],'공식 사이트'),'scrap-app'(e,d){const a=A.find(a=>a.id===d.id);addScrap(a.n,L[a.l][1],`${a.amt}\n대상: ${a.who}\n신청: ${a.how}\n문의: ${a.tel}`,'지원·신청')},'scrap-info'(e,d){const s=S.find(s=>s.id===d.id),x=s.info[d.i];addScrap(x[0],'',plain(x[1]),s.m)},'scrap-del':(e,d)=>withUndo('스크랩을 지웠습니다',()=>P().scraps=P().scraps.filter(m=>m.id!==d.id)),
+fgen(){const p=P(),m=p.fam[0]??={n:'본인',b:'',a:-1,y:''},n=+F.age;if(p.fam.length===1&&wAge(m)<0&&!GW.e[0]){if(F.age!==''&&Number.isInteger(n)&&n>=0&&n<=120){m.a=n;m.y=today()}else if(p.birth)m.b=p.birth}GW.f=1;save();render();$('wcard').scrollIntoView({block:'start'});$('wcard').querySelector('h2').focus({preventScroll:true})},
 wadd(){P().fam.push({n:P().fam.some(m=>m.n==='배우자')||P().fam.length>1?'자녀':'배우자',b:'',a:-1,y:''});save();render();$('wb-'+(P().fam.length-1))?.focus()},wdel(e,d){P().fam.splice(+d.i,1);GW.e={};GW.m=-1;save();render()},wc(e,d){const p=P(),i=+d.i;p.fc=p.fc.includes(i)?p.fc.filter(x=>x!==i):[...p.fc,i];save();render();main.querySelector(`[data-a=wc][data-i="${i}"]`)?.focus({preventScroll:true})},
 wgo(){const p=P();GW.w=gi()<0?`사는 ${GUL()}${/구$/.test(GUL())?'를':'을'} 골라 주세요.`:Object.keys(GW.e).length?'빨간 칸의 생년월일이나 나이를 고쳐 주세요.':p.fam.every(m=>wAge(m)<0)?'가족의 생년월일이나 나이를 한 명 이상 넣어 주세요.':'';if(GW.w)return render();GW.on=1;GW.o={};GW.t=-1;GW.m=-1;render();wLoad().then(()=>$('wres')?.scrollIntoView({block:'start'}))},
 wm(e,d){GW.m=+d.v;GW.o={};render();main.querySelector(`[data-a=wm][data-v="${d.v}"]`)?.focus({preventScroll:true})},wmore(e,d){GW.o[d.k]=+d.v;render()},
@@ -798,6 +800,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=31p1336');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=31p1710');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
