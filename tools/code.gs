@@ -1,5 +1,5 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (3판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (4판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부, 관리자용 조회수)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
  * 붙여 넣고 저장한 뒤 위쪽 함수 고르는 칸에서 setup을 골라 '실행'을 한 번 누르고 권한을 허용합니다. (첨부를 내 드라이브에 저장하는 권한)
@@ -10,6 +10,7 @@
 var COL = ['id','k','pid','cat','gu','nick','t','x','at','st','ans','ansAt','pub','key','rid','dev'];
 var RX = ['h','t','c','s','w','k'];          /* 공감: 하트, 엄지척, 박수, 미소, 눈물, 확인 */
 var RCOL = ['글', '누가', '공감', '언제'], BCOL = ['id', 'key', 'dev', 'nick', 'at', 'x'];
+var VCOL = ['글', '조회수', '마지막'];
 var FCOL = ['id', 'pid', 'kind', 'name', 'drive', 'size', 'at', 'st'], FMAX = { img: 3, pdf: 1 }, FSIZE = { img: 3e6, pdf: 10485760 };
 
 /* 처음 한 번 실행: 첨부 폴더와 시트를 만들고 드라이브 권한을 받습니다 */
@@ -21,7 +22,7 @@ function doGet(e) {
   var a = rows_(), cnt = {};
   tab_('공감', RCOL).forEach(function (r) { var o = cnt[r[0]] = cnt[r[0]] || {}; o[r[2]] = (o[r[2]] || 0) + 1; });
   var fs = files_(function (f) { return f.st === 'ok'; });
-  return out_({ ok: true, v: 2, up: up_(), items: pub_(a).map(function (o) { if (cnt[o.id]) o.rx = cnt[o.id]; if (fs[o.id]) o.fs = fs[o.id]; return o; }).concat(blind_(a)) });
+  return out_({ ok: true, v: 2, vw: 1, up: up_(), items: pub_(a).map(function (o) { if (cnt[o.id]) o.rx = cnt[o.id]; if (fs[o.id]) o.fs = fs[o.id]; return o; }).concat(blind_(a)) });
 }
 
 function doPost(e) {
@@ -45,6 +46,7 @@ function run_(q) {
     return { ok: true, items: rows_().filter(function (r) { return r.k !== 'r' && ks.indexOf(r.key) >= 0; }).map(strip_).map(function (o) { if (mf[o.id]) o.fs = mf[o.id]; return o; }), rx: rx, ban: banned_(ks, q.dev) };
   }
   if (q.a === 'rx') return react_(q);
+  if (q.a === 'see') return see_(q);
   if (q.a === 'mydel') {
     var mk = (Array.isArray(q.keys) ? q.keys : []).filter(function (k) { return typeof k === 'string' && k.length >= 20; }), o = rows_().filter(function (r) { return r.id === String(q.id); })[0];
     if (!o || !/[pc]/.test(o.k) || mk.indexOf(o.key) < 0) return { ok: false, err: 'none' };
@@ -54,8 +56,9 @@ function run_(q) {
   if (/^(all|set|del|ban|unban|fset|fdel)$/.test(q.a)) {
     if (!admin_(q.pw)) return { ok: false, err: 'auth' };
     var bans = tab_('차단', BCOL);
-    var af = q.a === 'all' ? files_() : null;
-    if (q.a === 'all') return { ok: true, items: rows_().map(function (r) { var o = strip_(r); if (af[r.id]) o.fs = af[r.id]; o.u = tag_(r.dev || r.key); o.bn = hit_(bans, [r.key], r.dev); return o; }),
+    var af = q.a === 'all' ? files_() : null, vw = {};
+    if (q.a === 'all') tab_('조회', VCOL).forEach(function (r) { vw[r[0]] = +r[1] || 0; });
+    if (q.a === 'all') return { ok: true, items: rows_().map(function (r) { var o = strip_(r); if (af[r.id]) o.fs = af[r.id]; if (r.k === 'p') o.vw = vw[r.id] || 0; o.u = tag_(r.dev || r.key); o.bn = hit_(bans, [r.key], r.dev); return o; }),
       bans: bans.map(function (b) { return { id: b[0], u: tag_(b[2] || b[1]), nick: b[3], at: b[4], x: b[5] }; }) };
     if (q.a === 'unban') { drop_('차단', BCOL, function (b) { return b[0] === String(q.id); }); return { ok: true }; }
     if (q.a === 'fdel') { dropF_(function (f) { return f[0] === String(q.id); }); return { ok: true }; }
@@ -149,6 +152,21 @@ function react_(q) {
   if (e) push_('공감', RCOL, [id, me, e, String(Date.now())]);
   return { ok: true };
 }
+/* 조회수: 숫자만 더하고 누가 봤는지는 시트에 남기지 않습니다. 관리자에게만 보냅니다 */
+function see_(q) {
+  var me = who_(q), id = String(q.id || ''), c = CacheService.getScriptCache();
+  if (!me) return { ok: false, err: 'bad' };
+  var k = ('v' + me + id).slice(0, 200), n = +(c.get('w' + me) || 0);
+  if (c.get(k)) return { ok: true };
+  if (n >= 60) return { ok: false, err: 'fast' };
+  if (!rows_().some(function (r) { return r.id === id && r.k === 'p' && r.st === 'ok'; })) return { ok: false, err: 'none' };
+  c.put('w' + me, String(n + 1), 600); c.put(k, '1', 21600);
+  var a = tab_('조회', VCOL), i = -1;
+  a.forEach(function (r, j) { if (r[0] === id) i = j; });
+  if (i < 0) push_('조회', VCOL, [id, '1', String(Date.now())]);
+  else tabSheet_('조회', VCOL).getRange(i + 2, 1, 1, 3).setNumberFormat('@').setValues([[id, String((+a[i][1] || 0) + 1), String(Date.now())]]);
+  return { ok: true };
+}
 /* 글을 지우면 그 글의 댓글과 공감도, 댓글을 지우면 그 공감도 지웁니다 */
 function remove_(o) {
   var gone = {}; gone[o.id] = 1;
@@ -156,6 +174,7 @@ function remove_(o) {
   var sh = sheet_(), a = rows_();
   for (var i = a.length - 1; i >= 0; i--) if (gone[a[i].id]) sh.deleteRow(i + 2);
   drop_('공감', RCOL, function (r) { return gone[r[0]]; });
+  drop_('조회', VCOL, function (r) { return gone[r[0]]; });
   dropF_(function (f) { return gone[f[1]]; });
 }
 /* ===== 첨부 ===== 드라이브에는 나만 볼 수 있게 두고, 사이트에는 이 코드가 허락된 것만 읽어 보냅니다 */
