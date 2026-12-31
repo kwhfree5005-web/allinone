@@ -1,26 +1,34 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (2판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (3판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
- * 고친 뒤에는 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 순서로 올려야 주소가 바뀌지 않습니다.
+ * 붙여 넣고 저장한 뒤 위쪽 함수 고르는 칸에서 setup을 골라 '실행'을 한 번 누르고 권한을 허용합니다. (첨부를 내 드라이브에 저장하는 권한)
+ * 그다음에는 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 순서로 올려야 주소가 바뀌지 않습니다.
  * 전국판(v=2)에서 쓴 글과 댓글은 바로 공개되고, 부산판에서 쓴 글은 예전처럼 관리자가 확인한 뒤 공개됩니다.
+ * 사진과 PDF는 내 드라이브의 '생애길잡이 첨부' 폴더에 나만 볼 수 있게 저장되고, 관리자가 공개한 것만 사이트에 보입니다.
  */
 var COL = ['id','k','pid','cat','gu','nick','t','x','at','st','ans','ansAt','pub','key','rid','dev'];
 var RX = ['h','t','c','s','w','k'];          /* 공감: 하트, 엄지척, 박수, 미소, 눈물, 확인 */
 var RCOL = ['글', '누가', '공감', '언제'], BCOL = ['id', 'key', 'dev', 'nick', 'at', 'x'];
+var FCOL = ['id', 'pid', 'kind', 'name', 'drive', 'size', 'at', 'st'], FMAX = { img: 3, pdf: 1 }, FSIZE = { img: 3e6, pdf: 10485760 };
+
+/* 처음 한 번 실행: 첨부 폴더와 시트를 만들고 드라이브 권한을 받습니다 */
+function setup() { folder_(); tabSheet_('첨부', FCOL); PropertiesService.getScriptProperties().setProperty('UP', '1'); Logger.log('준비가 끝났습니다. 이제 배포 > 배포 관리 > 연필 > 새 버전 > 배포를 누르세요.'); }
 
 function doGet(e) {
   var v2 = e && e.parameter && e.parameter.v === '2';
   if (!v2) return out_({ ok: true, items: pub_(rows_()) });
   var a = rows_(), cnt = {};
   tab_('공감', RCOL).forEach(function (r) { var o = cnt[r[0]] = cnt[r[0]] || {}; o[r[2]] = (o[r[2]] || 0) + 1; });
-  return out_({ ok: true, v: 2, items: pub_(a).map(function (o) { if (cnt[o.id]) o.rx = cnt[o.id]; return o; }).concat(blind_(a)) });
+  var fs = files_(function (f) { return f.st === 'ok'; });
+  return out_({ ok: true, v: 2, up: up_(), items: pub_(a).map(function (o) { if (cnt[o.id]) o.rx = cnt[o.id]; if (fs[o.id]) o.fs = fs[o.id]; return o; }).concat(blind_(a)) });
 }
 
 function doPost(e) {
   var q;
   try { q = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (q && q.a === 'tr') { try { return out_(tr_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
+  if (q && (q.a === 'file' || q.a === 'get')) { try { return out_(q.a === 'file' ? put_(q) : get_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out_({ ok: false, err: 'busy' });
   try { return out_(run_(q)); }
@@ -33,7 +41,8 @@ function run_(q) {
     var ks = (Array.isArray(q.keys) ? q.keys : []).filter(function (k) { return typeof k === 'string' && k.length >= 20; });
     var me = who_(q), rx = {};
     if (me) tab_('공감', RCOL).forEach(function (r) { if (r[1] === me) rx[r[0]] = r[2]; });
-    return { ok: true, items: rows_().filter(function (r) { return r.k !== 'r' && ks.indexOf(r.key) >= 0; }).map(strip_), rx: rx, ban: banned_(ks, q.dev) };
+    var mf = files_();
+    return { ok: true, items: rows_().filter(function (r) { return r.k !== 'r' && ks.indexOf(r.key) >= 0; }).map(strip_).map(function (o) { if (mf[o.id]) o.fs = mf[o.id]; return o; }), rx: rx, ban: banned_(ks, q.dev) };
   }
   if (q.a === 'rx') return react_(q);
   if (q.a === 'mydel') {
@@ -42,12 +51,21 @@ function run_(q) {
     remove_(o); return { ok: true };
   }
   if (q.a === 'add') return add_(q.item || {});
-  if (/^(all|set|del|ban|unban)$/.test(q.a)) {
+  if (/^(all|set|del|ban|unban|fset|fdel)$/.test(q.a)) {
     if (!admin_(q.pw)) return { ok: false, err: 'auth' };
     var bans = tab_('차단', BCOL);
-    if (q.a === 'all') return { ok: true, items: rows_().map(function (r) { var o = strip_(r); o.u = tag_(r.dev || r.key); o.bn = hit_(bans, [r.key], r.dev); return o; }),
+    var af = q.a === 'all' ? files_() : null;
+    if (q.a === 'all') return { ok: true, items: rows_().map(function (r) { var o = strip_(r); if (af[r.id]) o.fs = af[r.id]; o.u = tag_(r.dev || r.key); o.bn = hit_(bans, [r.key], r.dev); return o; }),
       bans: bans.map(function (b) { return { id: b[0], u: tag_(b[2] || b[1]), nick: b[3], at: b[4], x: b[5] }; }) };
     if (q.a === 'unban') { drop_('차단', BCOL, function (b) { return b[0] === String(q.id); }); return { ok: true }; }
+    if (q.a === 'fdel') { dropF_(function (f) { return f[0] === String(q.id); }); return { ok: true }; }
+    if (q.a === 'fset') {
+      var ft = tab_('첨부', FCOL), fi = -1;
+      ft.forEach(function (f, j) { if (f[0] === String(q.id)) fi = j; });
+      if (fi < 0 || !/^(ok|new)$/.test(q.st)) return { ok: false, err: 'none' };
+      tabSheet_('첨부', FCOL).getRange(fi + 2, 8).setNumberFormat('@').setValue(q.st);
+      return { ok: true };
+    }
     var sh = sheet_(), all = rows_(), i = -1;
     for (var n = 0; n < all.length; n++) if (all[n].id === String(q.id)) i = n;
     if (i < 0) return { ok: false, err: 'none' };
@@ -138,6 +156,72 @@ function remove_(o) {
   var sh = sheet_(), a = rows_();
   for (var i = a.length - 1; i >= 0; i--) if (gone[a[i].id]) sh.deleteRow(i + 2);
   drop_('공감', RCOL, function (r) { return gone[r[0]]; });
+  dropF_(function (f) { return gone[f[1]]; });
+}
+/* ===== 첨부 ===== 드라이브에는 나만 볼 수 있게 두고, 사이트에는 이 코드가 허락된 것만 읽어 보냅니다 */
+function up_() { return PropertiesService.getScriptProperties().getProperty('UP') === '1' ? 1 : 0; }
+function folder_() {
+  var pr = PropertiesService.getScriptProperties(), id = pr.getProperty('FOLDER');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) {} }
+  var n = DriveApp.createFolder('생애길잡이 첨부');
+  pr.setProperty('FOLDER', n.getId());
+  return n;
+}
+function files_(ok) {
+  var m = {};
+  if (!up_()) return m;
+  tab_('첨부', FCOL).forEach(function (f) { var o = { id: f[0], t: f[2], n: f[3], s: +f[5] || 0, st: f[7] }; if (!ok || ok(o)) (m[f[1]] = m[f[1]] || []).push(o); });
+  return m;
+}
+function dropF_(f) {
+  if (!up_()) return;
+  tab_('첨부', FCOL).forEach(function (r) { if (f(r)) try { DriveApp.getFileById(r[4]).setTrashed(true); } catch (e) {} });
+  drop_('첨부', FCOL, f);
+}
+function put_(q) {
+  if (!up_()) return { ok: false, err: 'noup' };
+  var kind = q.t === 'pdf' ? 'pdf' : q.t === 'img' ? 'img' : '', key = String(q.key || ''), dev = dev_(q.dev), c = CacheService.getScriptCache();
+  if (!kind || key.length < 20 || typeof q.b !== 'string') return { ok: false, err: 'bad' };
+  if (q.b.length > FSIZE[kind] * 1.4) return { ok: false, err: 'big' };
+  if (banned_([key], dev)) return { ok: false, err: 'ban' };
+  var room = function () {
+    var p = rows_().filter(function (r) { return r.id === String(q.pid) && r.k === 'p' && r.key === key && r.st !== 'no'; })[0];
+    if (!p) return 'none';
+    return tab_('첨부', FCOL).filter(function (f) { return f[1] === p.id && f[2] === kind; }).length >= FMAX[kind] ? 'full' : '';
+  }, no = room();
+  if (no) return { ok: false, err: no };
+  var fk = 'f' + tag_(dev || key), fn = +(c.get(fk) || 0), dk = 'fd' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'), dn = +(c.get(dk) || 0);
+  if (fn >= 12) return { ok: false, err: 'fast' };
+  if (dn >= 200) return { ok: false, err: 'many' };
+  var by = Utilities.base64Decode(q.b), h = function (i) { return by[i] & 255; };
+  if (by.length > FSIZE[kind]) return { ok: false, err: 'big' };
+  /* 이름이 아니라 실제 내용으로 종류를 확인합니다. 촬영 정보가 든 사진(FFE1)은 받지 않습니다 */
+  if (kind === 'img' ? !(h(0) === 255 && h(1) === 216 && h(2) === 255 && h(3) !== 225) : !(h(0) === 37 && h(1) === 80 && h(2) === 68 && h(3) === 70)) return { ok: false, err: 'type' };
+  c.put(fk, String(fn + 1), 3600); c.put(dk, String(dn + 1), 21600);
+  var id = Utilities.getUuid(), name = kind === 'img' ? '사진.jpg' : (String(q.n || '').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 80) || '첨부.pdf');
+  var file = folder_().createFile(Utilities.newBlob(by, kind === 'img' ? 'image/jpeg' : 'application/pdf', id + (kind === 'img' ? '.jpg' : '.pdf')));
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) { file.setTrashed(true); return { ok: false, err: 'busy' }; }
+  try {
+    no = room();
+    if (no) { file.setTrashed(true); return { ok: false, err: no }; }
+    push_('첨부', FCOL, [id, String(q.pid), kind, name, file.getId(), String(by.length), String(Date.now()), 'new']);
+  } finally { lock.releaseLock(); }
+  try {
+    var to = Session.getEffectiveUser().getEmail();
+    if (to && !c.get('fm' + q.pid) && MailApp.getRemainingDailyQuota() > 5) { c.put('fm' + q.pid, '1', 3600); MailApp.sendEmail(to, '[생애길잡이] 확인할 첨부가 있습니다', '사진이나 파일은 관리자가 공개해야 보입니다. 사이트의 관리자 화면에서 확인해 주세요.'); }
+  } catch (err) {}
+  return { ok: true };
+}
+/* 공개된 첨부는 누구나, 확인 전 첨부는 올린 사람과 관리자만 받습니다 */
+function get_(q) {
+  if (!up_()) return { ok: false, err: 'none' };
+  var f = tab_('첨부', FCOL).filter(function (r) { return r[0] === String(q.id); })[0];
+  if (!f) return { ok: false, err: 'none' };
+  var p = rows_().filter(function (r) { return r.id === f[1]; })[0], ks = Array.isArray(q.keys) ? q.keys : [];
+  if (!p) return { ok: false, err: 'none' };
+  if (!(f[7] === 'ok' && p.st === 'ok') && !(p.key.length >= 20 && ks.indexOf(p.key) >= 0) && !(q.pw && admin_(q.pw))) return { ok: false, err: 'none' };
+  return { ok: true, t: f[2], n: f[3], b: Utilities.base64Encode(DriveApp.getFileById(f[4]).getBlob().getBytes()) };
 }
 function tabSheet_(name, col) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(name);
