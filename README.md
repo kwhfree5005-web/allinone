@@ -9,6 +9,7 @@
 - `data/geo/` 지역별 시·군·구, 읍·면·동, 특수교육지원센터와 관할
 - `data/busan-own.json` 부산 자료(부산 생애길잡이와 같은 내용)
 - `data/lang.json` 외국어 표
+- `img/boni-*.webp` 보니 그림. 화면 머리의 둥근 얼굴(check, memo, cal, letter, scrap, idea, box 등)과 배경 없는 온몸(ribbon, rest, map, jump, go). 한 화면에 같은 그림을 두 번 쓰지 않음
 - `img/r/` 지역 풍경과 캐릭터
 
 행정구역: vuski/admdongkor 2026년 10월 1일판(통계청 행정구역 경계 기반)
