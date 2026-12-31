@@ -1,10 +1,9 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (5판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부, 관리자용 조회수, 기상청 날씨)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (4판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부, 관리자용 조회수)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
  * 붙여 넣고 저장한 뒤 위쪽 함수 고르는 칸에서 setup을 골라 '실행'을 한 번 누르고 권한을 허용합니다. (첨부를 내 드라이브에 저장하는 권한)
  * 그다음에는 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 순서로 올려야 주소가 바뀌지 않습니다.
- * 기상청 날씨: 공공데이터포털의 '기상청_단기예보 조회서비스' 인증키를 스크립트 속성에 KMA 라는 이름으로 넣고, 함수 wxTest를 한 번 실행해 권한을 허용합니다. (키도 이 파일에 적지 마세요)
  * 전국판(v=2)에서 쓴 글과 댓글은 바로 공개되고, 부산판에서 쓴 글은 예전처럼 관리자가 확인한 뒤 공개됩니다.
  * 사진과 PDF는 내 드라이브의 '생애길잡이 첨부' 폴더에 나만 볼 수 있게 저장되고, 관리자가 공개한 것만 사이트에 보입니다.
  */
@@ -30,7 +29,6 @@ function doPost(e) {
   var q;
   try { q = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (q && q.a === 'tr') { try { return out_(tr_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
-  if (q && q.a === 'wx') { try { return out_(wx_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   if (q && (q.a === 'file' || q.a === 'get')) { try { return out_(q.a === 'file' ? put_(q) : get_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out_({ ok: false, err: 'busy' });
@@ -294,61 +292,5 @@ function trSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('번역');
   if (!sh) { sh = ss.insertSheet('번역'); sh.getRange(1, 1, 1, 3).setValues([['언어', '한국어', '번역']]); sh.setFrozenRows(1); }
   return sh;
-}
-/* ===== 기상청 날씨 =====  단기예보(하루 여덟 번 발표)와 초단기실황(매시 관측)을 받아 시간별로 줄여 보냅니다. 같은 격자는 저장해 둔 것을 다시 씁니다 */
-function wx_(q) {
-  var key = String(PropertiesService.getScriptProperties().getProperty('KMA') || '').trim(), la = +q.la, ln = +q.ln;
-  if (!key) return { ok: false, err: 'nokey' };
-  if (!(la >= 32.5 && la <= 39 && ln >= 124 && ln <= 132)) return { ok: false, err: 'bad' };
-  var g = grid_(la, ln), now = new Date(), F = function (d, f) { return Utilities.formatDate(d, 'Asia/Seoul', f); };
-  /* 발표 15분 뒤부터 새 예보를 씁니다: 2, 5, 8, 11, 14, 17, 20, 23시 */
-  var b = new Date(now.getTime() - 15 * 6e4), hh = +F(b, 'H'), back = (hh + 1) % 3; b = new Date(b.getTime() - back * 36e5);
-  var f = kma_('getVilageFcst', F(b, 'yyyyMMdd'), F(b, 'HH') + '00', g, key, 10800);
-  if (!f) { b = new Date(b.getTime() - 3 * 36e5); f = kma_('getVilageFcst', F(b, 'yyyyMMdd'), F(b, 'HH') + '00', g, key, 10800); }
-  if (!f) return { ok: false, err: 'kma' };
-  var m = {}, l = [];
-  f.forEach(function (x) { var h = x[1].slice(0, 4) + '-' + x[1].slice(4, 6) + '-' + x[1].slice(6) + 'T' + x[2].slice(0, 2); if (!m[h]) l.push(m[h] = { h: h }); m[h][x[0]] = x[3]; });
-  var n = function (v) { return v === undefined || v === '' || isNaN(v) || Math.abs(+v) >= 900 ? null : +v; };
-  /* 강수량 글자: 강수없음, 1mm 미만, 6.2mm, 30.0~50.0mm, 50.0mm 이상 */
-  var mm = function (v) { v = String(v === undefined ? '' : v); if (!v) return null; if (/없음/.test(v)) return 0; var k = parseFloat(v.replace(/[^\d.].*$/, '')); return isNaN(k) ? null : /미만/.test(v) ? 0.5 : k; };
-  var sky = function (p, s) { p = String(p || '0'); return { 1: 'r', 2: 'm', 3: 'n', 4: 'r', 5: 'r', 6: 'm', 7: 'n' }[p] || { 1: 's', 3: 'q', 4: 'c' }[s] || ''; };
-  l = l.map(function (x) { return { h: x.h, t: n(x.TMP), hu: n(x.REH), r: mm(x.PCP), pp: n(x.POP), w: n(x.WSD), c: sky(x.PTY, x.SKY), sky: x.SKY }; }).filter(function (x) { return x.t !== null; }).sort(function (a, c) { return a.h < c.h ? -1 : 1; }).slice(0, 48);
-  if (!l.length) return { ok: false, err: 'kma' };
-  /* 지금 시각은 실제 관측값으로 바꿉니다. 매시 15분 전에는 앞 시각의 관측값입니다 */
-  var o = new Date(now.getTime() - 15 * 6e4), ob = kma_('getUltraSrtNcst', F(o, 'yyyyMMdd'), F(o, 'HH') + '00', g, key, 3600), cur = F(now, 'yyyy-MM-dd') + 'T' + F(now, 'HH'), i = -1, at = '';
-  l.forEach(function (x, j) { if (x.h === cur) i = j; });
-  if (ob) {
-    var v = {}; ob.forEach(function (x) { v[x[0]] = x[3]; });
-    if (n(v.T1H) !== null) {
-      var nx = i >= 0 ? l[i] : l.filter(function (x) { return x.h > cur; })[0] || l[0];
-      var c = { h: cur, t: n(v.T1H), hu: n(v.REH), r: mm(v.RN1), pp: nx.pp, w: n(v.WSD), c: sky(v.PTY, nx.sky) };
-      if (i >= 0) l[i] = c; else { l.push(c); l.sort(function (a, d) { return a.h < d.h ? -1 : 1; }); }
-      at = F(o, 'HH');
-    }
-  }
-  return { ok: true, tm: F(b, 'yyyyMMddHH'), ob: at, l: l.filter(function (x) { return x.h >= cur; }).map(function (x) { return [x.h, x.t, x.hu, x.r, x.pp, x.w, x.c]; }) };
-}
-function kma_(svc, d, t, g, key, sec) {
-  var c = CacheService.getScriptCache(), k = ['wx', svc, d, t, g.join('_')].join('-'), hit = c.get(k);
-  if (hit) return hit === 'x' ? null : JSON.parse(hit);
-  var u = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/' + svc + '?serviceKey=' + (/%[0-9A-F]{2}/i.test(key) ? key : encodeURIComponent(key)) + '&pageNo=1&numOfRows=' + (svc === 'getVilageFcst' ? 620 : 20) + '&dataType=JSON&base_date=' + d + '&base_time=' + t + '&nx=' + g[0] + '&ny=' + g[1], a = null;
-  try {
-    var j = JSON.parse(UrlFetchApp.fetch(u, { muteHttpExceptions: true }).getContentText());
-    if (j.response.header.resultCode === '00') a = j.response.body.items.item.filter(function (x) { return /^(TMP|PCP|POP|PTY|SKY|REH|WSD|T1H|RN1)$/.test(x.category); }).map(function (x) { return [x.category, x.fcstDate || x.baseDate, x.fcstTime || x.baseTime, x.fcstValue === undefined ? x.obsrValue : x.fcstValue]; });
-  } catch (e) { a = null; }
-  c.put(k, a && a.length ? JSON.stringify(a) : 'x', a && a.length ? sec : 120);
-  return a && a.length ? a : null;
-}
-/* 위도·경도를 기상청 5km 격자로 바꿉니다(기상청 안내서의 람베르트 정각원추도법 식) */
-function grid_(la, ln) {
-  var R = Math.PI / 180, re = 6371.00877 / 5, a = 30 * R, b = 60 * R, T = function (x) { return Math.tan(Math.PI * 0.25 + x * 0.5); };
-  var sn = Math.log(Math.cos(a) / Math.cos(b)) / Math.log(T(b) / T(a)), sf = Math.pow(T(a), sn) * Math.cos(a) / sn, ro = re * sf / Math.pow(T(38 * R), sn), ra = re * sf / Math.pow(T(la * R), sn), th = (ln - 126) * R * sn;
-  return [Math.floor(ra * Math.sin(th) + 43 + 0.5), Math.floor(ro - ra * Math.cos(th) + 136 + 0.5)];
-}
-/* 인증키를 넣은 뒤 한 번 실행해 보세요. 외부 연결 권한을 묻고, 되면 부산의 지금 기온이 실행 로그에 나옵니다 */
-function wxTest() {
-  var v = wx_({ la: 35.18, ln: 129.08 });
-  if (v.ok) Logger.log('성공: 부산 지금 ' + v.l[0][1] + '도. 이제 배포 > 배포 관리 > 연필 > 새 버전 > 배포를 누르세요.');
-  else Logger.log(v.err === 'nokey' ? '스크립트 속성에 KMA가 없습니다. 프로젝트 설정에서 인증키를 KMA라는 이름으로 넣어 주세요.' : '기상청에서 받지 못했습니다. 인증키가 맞는지 보고, 방금 신청했다면 한두 시간 뒤에 다시 실행해 주세요.');
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
