@@ -798,6 +798,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=31m1330');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=31n1400');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
