@@ -515,21 +515,25 @@ const mSay=t=>{try{if(!mGet().v||!mVoc())return;const y=speechSynthesis,u=mU=new
 /* 멈춘 직후에 바로 말하면 안드로이드에서 소리가 빠지므로 잠깐 기다립니다 */
 if(y.speaking||y.pending){y.cancel();mVt=setTimeout(()=>{y.resume();y.speak(u)},120)}else{y.resume();y.speak(u)}}catch(e){}};
 const mHush=()=>{clearTimeout(mVt);mU=null;try{speechSynthesis.cancel()}catch(e){}mDuck(0)};
-/* ===== 운동 음악 =====  음원 파일 없이 기기에서 바로 만들어 냅니다. 몸풀기와 마무리는 느리고 잔잔하게, 본운동은 빠르게 */
+/* ===== 운동 음악 =====  음원 파일 없이 기기에서 바로 만들어 냅니다. 몸풀기와 마무리는 가볍게, 본운동은 빠르고 신나게 */
 const MA={c:null,g:null,m:null,nz:null,id:0,n:0,at:0};
 function mAud(){try{if(!MA.c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;const c=MA.c=new A();MA.g=c.createGain();MA.g.gain.value=.9;const k=c.createDynamicsCompressor();MA.g.connect(k);k.connect(c.destination);MA.m=c.createGain();MA.m.gain.value=.55;MA.m.connect(MA.g);const b=MA.nz=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(MA.c.state!=='running')MA.c.resume();return MA.c}catch(e){return null}}
 const mDuck=on=>{if(MA.c)MA.m.gain.setTargetAtTime(on?.16:.55,MA.c.currentTime,.08)};
 function mTone(f,t,l,v,ty='triangle',to=MA.m,f2=0){const c=MA.c,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+l);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(to);o.start(t);o.stop(t+l+.03)}
 function mHat(t,l,v,fq){const c=MA.c,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=MA.nz;f.type='highpass';f.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l);n.connect(f);f.connect(g);g.connect(MA.m);n.start(t);n.stop(t+l+.02)}
-const mHz=n=>440*2**((n-69)/12),MCH=[[48,60,64,67],[43,59,62,67],[45,60,64,69],[41,60,65,69]],MML=[7,0,4,0,9,7,4,2,7,0,4,7,12,0,9,7];
-function mBeat(n,t,st){const s=n%16,bar=Math.floor(n/16),h=MCH[bar%4],soft=MV.i<3||MV.i>=12,pre=MV.t<10;
-if(!pre&&!soft){if(s%4===0)mTone(150,t,.16,.9,'sine',MA.m,45);if(s%8===4)mHat(t,.12,.32,1500);if(s%2===0)mHat(t,.04,s%4===2?.2:.1,7000)}else if(s%4===0)mHat(t,.05,.12,6000);
-if(soft&&!pre&&s%8===0)mTone(110,t,.14,.45,'sine',MA.m,50);
-if([0,6,8,14].includes(s))mTone(mHz(h[0]),t,st*1.7,pre?.16:.38,'triangle');
-if(s%4===2)for(const k of h.slice(1))mTone(mHz(k),t,st*(soft?3:1.4),pre?.05:.1,soft?'sine':'triangle');
-const q=MML[(s+(bar%2)*5)%16];if(!pre&&q&&s%2===0&&bar%4!==3)mTone(mHz(72+q),t,st*1.8,.11,'triangle')}
+const mHz=n=>440*2**((n-69)/12),mBell=(n,t,l,v)=>{const f=mHz(n);mTone(f,t,l,v,'triangle');mTone(f*2,t,l*.7,v*.4,'sine');mTone(f*4,t,l*.25,v*.16,'sine')};
+/* 여덟 마디 밝은 장조 가락(새로 지은 것). 마디마다 [베이스, 화음, 8분음표 여덟 개] */
+const MSG=[[48,[64,67,72],[76,0,79,76,84,0,79,0]],[41,[65,69,72],[77,0,81,77,84,0,81,0]],[43,[62,67,71],[79,0,83,79,86,0,83,79]],[48,[64,67,72],[84,0,79,76,79,0,0,0]],[45,[64,69,72],[81,0,84,81,88,0,84,0]],[41,[65,69,72],[81,84,0,81,77,0,81,0]],[43,[62,67,71],[83,86,0,83,79,0,83,86]],[48,[64,67,72],[88,0,84,0,84,0,91,0]]];
+function mBeat(n,t,st){const s=n%16,[b,h,ml]=MSG[Math.floor(n/16)%8],soft=MV.i<3||MV.i>=12,pre=MV.t<10,lt=soft||pre;
+if(s%4===0)mTone(155,t,.14,lt?.45:.85,'sine',MA.m,50);
+if(s%8===4)for(const d of lt?[0]:[0,.012,.026])mHat(t+d,.1,lt?.12:.24,1700);
+if(s%4===2)mHat(t,.07,lt?.1:.2,8000);else if(!lt&&s%2===1)mHat(t,.025,.06,9000);
+if(s%4===0)mTone(mHz(b),t,st*1.5,.34,'triangle');else if(s%4===2)mTone(mHz(b+12),t,st*1.2,.26,'triangle');
+if(s%4===2||!lt&&s===15)for(const k of h)mTone(mHz(k),t,st*1.1,pre?.06:.09,'triangle');
+const q=s%2===0&&ml[s/2];if(q)mBell(q,t,st*2.4,pre?.07:soft?.13:.17);
+if(!lt&&Math.floor(n/128)%2&&s%4===2)mBell(h[(s>>2)%3]+24,t,st*1.4,.05)}
 function mMus(){const on=MV.on===1&&MV.run&&!document.hidden&&mGet().b&&mAud();if(!on){clearInterval(MA.id);MA.id=0;return}if(MA.id)return;MA.n=0;MA.at=0;
-MA.id=setInterval(()=>{if(MV.on!==1||!MV.run||document.hidden||location.hash!=='#move'){clearInterval(MA.id);MA.id=0;return}const c=MA.c;if(c.state!=='running'){c.resume();return}if(MA.at<c.currentTime)MA.at=c.currentTime+.06;const st=60/(MV.i<3?100:MV.i>=12?84:122)/4;while(MA.at<c.currentTime+.35){mBeat(MA.n++,MA.at,st);MA.at+=st}},90)}
+MA.id=setInterval(()=>{if(MV.on!==1||!MV.run||document.hidden||location.hash!=='#move'){clearInterval(MA.id);MA.id=0;return}const c=MA.c;if(c.state!=='running'){c.resume();return}if(MA.at<c.currentTime)MA.at=c.currentTime+.06;const st=60/(MV.i<3?116:MV.i>=12?104:136)/4;while(MA.at<c.currentTime+.35){mBeat(MA.n++,MA.at,st);MA.at+=st}},90)}
 document.addEventListener('visibilitychange',mMus);
 /* 신호음: s 시작 호루라기, c 셋 둘 하나, t 10초 전, e 끝 */
 function mSig(k){if(!mGet().b||!mAud())return;const c=MA.c,t=c.currentTime+.02,g=MA.g;if(k==='c')mTone(880,t,.13,.4,'square',g);if(k==='s'){mTone(1320,t,.45,.4,'square',g);mTone(1760,t,.45,.25,'triangle',g)}if(k==='t'){mTone(988,t,.14,.45,'triangle',g);mTone(988,t+.2,.14,.45,'triangle',g)}if(k==='e')[72,76,79,84].forEach((n,i)=>mTone(mHz(n),t+i*.16,i===3?.9:.2,.5,'triangle',g))}
