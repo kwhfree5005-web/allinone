@@ -10,6 +10,7 @@
 - `data/busan-own.json` 부산 자료(부산 생애길잡이와 같은 내용)
 - 전국(`kr`): 지역을 정하지 않는 화면. 따로 만든 자료 없이 `data/regions/`를 모아 쓰고, 기관은 고른 시·도의 `data/geo/`만 받음
 - `tools/code.gs` 커뮤니티 저장소(구글 Apps Script) 4판. 조회수는 글마다 숫자만 저장하고 관리자에게만 보냄. 사진·PDF는 관리자 드라이브에 비공개로 두고, 공개한 것만 사이트로 보냄
+- 나이대: 새 기록장이면 지역을 고른 뒤 한 번 묻고 기록장의 `ab`에 저장. 첫 화면 단계와 '나에게 맞는 서비스'의 '먼저 신청할 것 5가지'(app.js의 `TOPS` 차례)에 씀
 - `data/lang.json` 외국어 표
 - `img/boni-*.webp` 보니 그림. 화면 머리의 둥근 얼굴(check, memo, cal, letter, scrap, idea, box 등)과 배경 없는 온몸(ribbon, rest, map, jump, go). 한 화면에 같은 그림을 두 번 쓰지 않음
 - `img/r/` 지역 풍경과 캐릭터
