@@ -365,25 +365,25 @@ function quizE(){const n=QZ.l.length,o=qGet(),c=RGS.filter(x=>o.rb[x[0]]).length
 const qBand=()=>`<section class="qzb"><img src="${bn('idea')}" alt="" width="96" height="96" loading="lazy"><div><h2>쉬어가기: 보니 퀴즈</h2><p>${isKR()?'우리나라 곳곳':RS()}의 땅 이름, 먹거리, 유적을 맞히고 리본을 모아 보세요.</p><a class="b p" href="#quiz">퀴즈 풀기</a></div></section>`;
 /* ===== 하루 15분 운동 =====  1분씩 열다섯 동작: 처음 10초는 동작을 보고, 50초 따라 합니다. 보니는 얼굴 그림에 팔다리를 그려 붙여 움직입니다 */
 /* 자세: 각도는 아래로 내린 것이 0, 옆으로 벌린 것이 90, 위로 든 것이 180. a=팔 [왼쪽 위팔, 왼쪽 아래팔, 오른쪽 위팔, 오른쪽 아래팔], l=다리(같은 차례), 길이 비율은 as·ls, t=몸 기울기, h=고개, x=옆으로, u=발꿈치 들기, k=무릎 들기 */
-const Z0={a:[14,8,14,8],l:[5,2,5,2],as:[1,1,1,1],ls:[1,1,1,1],t:0,h:0,x:0,u:0,k:[0,0],s:0},ZS={l:[12,2,12,2],ls:[.45,1.25,.45,1.25]};
+const Z0={a:[40,22,40,22],l:[4,0,4,0],as:[1,1,1,1],ls:[1,1,1,1],t:0,h:0,x:0,u:0,k:[0,0],s:0},MVN=0;
 const A2=(p,q)=>[p,q,p,q];
 const MVL={
-march:{n:'제자리 걷기',d:'팔을 흔들며 무릎을 번갈아 들어 올립니다.',e:'무릎은 편한 높이까지만 듭니다.',c:1.3,f:[{l:[14,-4,5,2],ls:[.55,.8,1,1],k:[16,0],a:[10,6,30,80]},{},{l:[5,2,14,-4],ls:[1,1,.55,.8],k:[0,16],a:[30,80,10,6]},{}]},
-shoulder:{n:'어깨 돌리기',d:'어깨를 귀 쪽으로 올렸다가 뒤로 크게 돌려 내립니다.',e:'숨을 참지 말고 천천히 돌립니다.',c:3,f:[{a:A2(18,4),y:0},{a:A2(26,-8),y:-13},{a:A2(38,0),y:-8},{a:A2(26,14),y:3}]},
+march:{n:'제자리 걷기',d:'팔을 흔들며 무릎을 번갈아 들어 올립니다.',e:'무릎은 편한 높이까지만 듭니다.',c:1.3,f:[{l:[14,-4,5,2],ls:[.55,.8,1,1],k:[16,0],a:[20,5,55,105]},{},{l:[5,2,14,-4],ls:[1,1,.55,.8],k:[0,16],a:[55,105,20,5]},{}]},
+shoulder:{n:'어깨 돌리기',d:'어깨를 귀 쪽으로 올렸다가 뒤로 크게 돌려 내립니다.',e:'숨을 참지 말고 천천히 돌립니다.',c:3,f:[{a:A2(40,18),y:0},{a:A2(55,20),y:-9},{a:A2(72,40),y:-6},{a:A2(48,26),y:3}]},
 neck:{n:'목 옆으로 늘이기',d:'귀를 어깨 쪽으로 천천히 기울이고 잠깐 멈춥니다.',e:'손으로 당기지 말고 머리 무게만 씁니다.',c:9,f:[{},{h:-20},{h:-20},{},{h:20},{h:20}]},
-reach:{n:'두 팔 위로 뻗기',d:'두 팔을 옆으로 크게 돌려 머리 위로 쭉 뻗습니다.',e:'어깨가 아프면 귀 높이까지만 올립니다.',c:4,f:[{},{a:A2(90,95)},{a:A2(125,172),as:A2(1.45,1.45)},{a:A2(125,172),as:A2(1.45,1.45)},{a:A2(90,95)}]},
-side:{n:'옆구리 늘이기',d:'한 팔을 머리 위로 넘기며 몸을 옆으로 기울입니다.',e:'몸이 앞으로 숙여지지 않게 합니다.',c:8,f:[{},{t:17,a:[125,184,20,10],as:[1.45,1.45,1,1]},{t:17,a:[125,184,20,10],as:[1.45,1.45,1,1]},{},{t:-17,a:[20,10,125,184],as:[1,1,1.45,1.45]},{t:-17,a:[20,10,125,184],as:[1,1,1.45,1.45]}]},
-squat:{n:'앉았다 일어나기',d:'의자에 앉듯 엉덩이를 뒤로 빼며 내려갔다가 일어납니다.',e:'뒤에 의자를 두면 안전합니다. 무릎이 아프면 조금만 앉습니다.',c:4,f:[{l:A2(12,6)},{l:A2(58,-20),a:A2(70,60),as:[.7,.7,.7,.7]},{l:A2(58,-20),a:A2(70,60),as:[.7,.7,.7,.7]}]},
-calf:{n:'발뒤꿈치 들기',d:'발뒤꿈치를 높이 들었다가 천천히 내립니다.',e:'벽이나 의자를 가볍게 잡아도 됩니다.',c:3,f:[{},{u:15},{u:15}]},
-leg:{n:'옆으로 다리 들기',d:'몸을 곧게 세우고 한 다리를 옆으로 듭니다.',e:'흔들리면 의자를 잡습니다.',c:5,f:[{a:A2(48,-52)},{a:A2(48,-52),l:[36,34,3,1]},{a:A2(48,-52)},{a:A2(48,-52),l:[3,1,36,34]}]},
-cross:{n:'무릎에 반대 손 대기',d:'무릎을 들면서 반대쪽 손을 갖다 댑니다.',e:'허리를 숙이지 말고 무릎을 올립니다.',c:3,f:[{a:A2(150,170)},{l:[10,-4,5,2],ls:[.45,.8,1,1],k:[24,0],a:[120,150,-24,-48],as:[1,1,1,1.05]},{a:A2(150,170)},{l:[5,2,10,-4],ls:[1,1,.45,.8],k:[0,24],a:[-24,-48,120,150],as:[1,1.05,1,1]}]},
+reach:{n:'두 팔 위로 뻗기',d:'두 팔을 옆으로 크게 돌려 머리 위로 쭉 뻗습니다.',e:'어깨가 아프면 귀 높이까지만 올립니다.',c:4,f:[{},{a:A2(90,95)},{a:A2(128,146),as:A2(1.1,1.1)},{a:A2(128,146),as:A2(1.1,1.1)},{a:A2(90,95)}]},
+side:{n:'옆구리 늘이기',d:'한 팔을 머리 위로 넘기며 몸을 옆으로 기울입니다.',e:'몸이 앞으로 숙여지지 않게 합니다.',c:8,f:[{},{t:17,a:[132,160,40,22],as:[1.15,1.15,1,1]},{t:17,a:[132,160,40,22],as:[1.15,1.15,1,1]},{},{t:-17,a:[40,22,132,160],as:[1,1,1.15,1.15]},{t:-17,a:[40,22,132,160],as:[1,1,1.15,1.15]}]},
+squat:{n:'앉았다 일어나기',d:'의자에 앉듯 엉덩이를 뒤로 빼며 내려갔다가 일어납니다.',e:'뒤에 의자를 두면 안전합니다. 무릎이 아프면 조금만 앉습니다.',c:4,f:[{},{l:A2(30,0),d:12,q:1,a:A2(78,100)},{l:A2(30,0),d:12,q:1,a:A2(78,100)}]},
+calf:{n:'발뒤꿈치 들기',d:'발뒤꿈치를 높이 들었다가 천천히 내립니다.',e:'벽이나 의자를 가볍게 잡아도 됩니다.',c:3,f:[{},{u:14,a:A2(62,70)},{u:14,a:A2(62,70)}]},
+leg:{n:'옆으로 다리 들기',d:'몸을 곧게 세우고 한 다리를 옆으로 듭니다.',e:'흔들리면 의자를 잡습니다.',c:5,f:[{a:A2(62,-62)},{a:A2(62,-62),l:[58,34,3,1]},{a:A2(62,-62)},{a:A2(62,-62),l:[3,1,58,34]}]},
+cross:{n:'무릎에 반대 손 대기',d:'무릎을 들면서 반대쪽 손을 갖다 댑니다.',e:'허리를 숙이지 말고 무릎을 올립니다.',c:3,f:[{a:A2(120,140)},{l:[10,-4,5,2],ls:[.45,.8,1,1],k:[24,0],a:[120,140,-20,-55],as:[1,1,1,1.25]},{a:A2(120,140)},{l:[5,2,10,-4],ls:[1,1,.45,.8],k:[0,24],a:[-20,-55,120,140],as:[1,1.25,1,1]}]},
 step:{n:'옆으로 걸으며 팔 벌리기',d:'옆으로 한 걸음씩 오가며 두 팔을 벌렸다 모읍니다.',e:'바닥에 걸릴 물건이 없는지 봅니다.',c:3,f:[{x:-20,l:A2(5,2)},{x:0,l:A2(24,18),a:A2(88,92)},{x:20,l:A2(5,2)},{x:0,l:A2(24,18),a:A2(88,92)}]},
-wing:{n:'팔꿈치 당겨 내리기',d:'두 팔을 위로 뻗었다가 팔꿈치를 옆구리로 당깁니다.',e:'양쪽 날개뼈를 모으는 느낌으로 합니다.',c:3,f:[{a:A2(125,172),as:A2(1.45,1.45)},{a:A2(48,152)},{a:A2(48,152)}]},
-chest:{n:'가슴 활짝 펴기',d:'두 팔을 앞에서 모았다가 옆으로 활짝 엽니다.',e:'턱을 살짝 당기고 가슴을 폅니다.',c:4,f:[{a:A2(50,-60)},{a:A2(92,98)},{a:A2(92,98)}]},
-punch:{n:'앞으로 주먹 뻗기',d:'두 주먹을 번갈아 앞으로 뻗습니다.',e:'팔꿈치를 끝까지 세게 펴지 않습니다.',c:1.4,f:[{a:[60,100,40,150],as:[.55,.5,.8,.7],h:5},{a:[40,150,40,150],as:[.8,.7,.8,.7]},{a:[40,150,60,100],as:[.8,.7,.55,.5],h:-5},{a:[40,150,40,150],as:[.8,.7,.8,.7]}]},
-twist:{n:'몸통 돌리기',d:'두 팔을 옆으로 흔들며 몸통을 좌우로 돌립니다.',e:'발은 바닥에 붙이고 천천히 돌립니다.',c:3.4,f:[{a:[84,92,-34,-70],h:-9,x:-4},{a:A2(40,40)},{a:[-34,-70,84,92],h:9,x:4},{a:A2(40,40)}]},
+wing:{n:'팔꿈치 당겨 내리기',d:'두 팔을 위로 뻗었다가 팔꿈치를 옆구리로 당깁니다.',e:'양쪽 날개뼈를 모으는 느낌으로 합니다.',c:3,f:[{a:A2(128,146),as:A2(1.1,1.1)},{a:A2(48,152)},{a:A2(48,152)}]},
+chest:{n:'가슴 활짝 펴기',d:'두 팔을 앞에서 모았다가 옆으로 활짝 엽니다.',e:'턱을 살짝 당기고 가슴을 폅니다.',c:4,f:[{a:A2(52,-85)},{a:A2(92,98)},{a:A2(92,98)}]},
+punch:{n:'앞으로 주먹 뻗기',d:'두 주먹을 번갈아 앞으로 뻗습니다.',e:'팔꿈치를 끝까지 세게 펴지 않습니다.',c:1.4,f:[{a:[60,100,62,150],as:[.55,.5,.8,.7],h:5},{a:[62,150,62,150],as:[.8,.7,.8,.7]},{a:[62,150,60,100],as:[.8,.7,.55,.5],h:-5},{a:[62,150,62,150],as:[.8,.7,.8,.7]}]},
+twist:{n:'몸통 돌리기',d:'두 팔을 옆으로 흔들며 몸통을 좌우로 돌립니다.',e:'발은 바닥에 붙이고 천천히 돌립니다.',c:3.4,f:[{a:[88,96,30,-85],h:-9,x:-4},{a:A2(40,40)},{a:[30,-85,88,96],h:9,x:4},{a:A2(40,40)}]},
 one:{n:'한 발로 서기',d:'한 발을 살짝 들고 버팁니다. 가운데에서 발을 바꿉니다.',e:'벽이나 의자를 잡고 해도 좋습니다.',c:16,f:[{},{a:A2(82,88),l:[12,-4,2,0],ls:[.6,.85,1,1],k:[10,0]},{a:A2(86,92),l:[12,-4,2,0],ls:[.6,.85,1,1],k:[10,0]},{a:A2(82,88),l:[12,-4,2,0],ls:[.6,.85,1,1],k:[10,0]},{},{a:A2(82,88),l:[2,0,12,-4],ls:[1,1,.6,.85],k:[0,10]},{a:A2(86,92),l:[2,0,12,-4],ls:[1,1,.6,.85],k:[0,10]},{a:A2(82,88),l:[2,0,12,-4],ls:[1,1,.6,.85],k:[0,10]}]},
-breath:{n:'깊게 숨쉬기',d:'팔을 올리며 코로 들이마시고, 내리며 입으로 길게 내쉽니다.',e:'어깨 힘을 풉니다. 오늘도 애쓰셨어요.',c:9,f:[{},{a:A2(92,110)},{a:A2(125,165),as:A2(1.35,1.35)},{a:A2(92,80)}]},
+breath:{n:'깊게 숨쉬기',d:'팔을 올리며 코로 들이마시고, 내리며 입으로 길게 내쉽니다.',e:'어깨 힘을 풉니다. 오늘도 애쓰셨어요.',c:9,f:[{},{a:A2(92,110)},{a:A2(125,145),as:A2(1.1,1.1)},{a:A2(92,80)}]},
 knee:{n:'무릎 펴기',d:'한쪽 다리를 앞으로 쭉 폈다가 천천히 내립니다.',e:'다리가 불편하면 편한 쪽만 하거나 팔을 크게 움직입니다.',c:5,f:[{},{l:[16,20,12,2],ls:[.45,.5,.45,1.25],fl:[1,0]},{},{l:[12,2,16,20],ls:[.45,1.25,.45,.5],fl:[0,1]}]}};
 /* 세 가지 차례: 가운데 아홉 동작만 다릅니다. 서서 하는 차례와 앉아서 하는 차례를 따로 둡니다 */
 const MVP=[['다리 튼튼','squat calf leg march squat cross step calf leg','march knee calf punch knee march wing calf knee'],['어깨·등 시원','wing chest punch reach twist wing side chest punch','wing chest punch reach twist wing side chest punch'],['온몸 균형','step squat one cross wing calf one punch step','punch march twist knee wing chest calf reach punch']];
@@ -391,20 +391,38 @@ const mvSeq=()=>['march','shoulder','reach',...MVP[MV.p][MV.s?2:1].split(' '),'s
 const MK='a2z-move',mGet=()=>{let o={};try{o=obj(JSON.parse(lget(MK)||'{}'))}catch(e){}return{d:Array.isArray(o.d)?o.d.filter(isD).slice(-400):[],s:o.s?1:0,v:o.v===0?0:1}},mPut=o=>lset(MK,JSON.stringify(o));
 const dayN=()=>Math.floor((dt(today())-dt('2027-01-01'))/864e5+.5);
 let MV={p:((dayN()%3)+3)%3,s:mGet().s,on:0,i:0,t:0,run:0},mRaf=0,mLast=0,mWake=null;
-/* 보니 그리기 */
-const FSK='#fcd2b3',FLN='#8a4a2b';
-function figS(id){const lb=(k,w)=>`<path data-j="${k}o" fill="none" stroke="${FLN}" stroke-width="${w+5}" stroke-linecap="round" stroke-linejoin="round"/><path data-j="${k}" fill="none" stroke="${FSK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,ft=k=>`<ellipse data-j="${k}" rx="15" ry="9" fill="${FSK}" stroke="${FLN}" stroke-width="2.500"/>`;
-return `<svg class="fig" id="${id}" viewBox="0 0 320 330" role="img" aria-label="동작을 보여 주는 보니"><ellipse cx="160" cy="306" rx="96" ry="11" fill="#bfe3cf"/><g data-j="ch" visibility="hidden" fill="#c98a4b" stroke="#7d4f24" stroke-width="3" stroke-linejoin="round"><path d="M108 158h104v74H108z" fill="#dba262"/><path d="M112 246v58M208 246v58" stroke-width="9" stroke-linecap="round"/><rect x="100" y="232" width="120" height="16" rx="6"/></g><g data-j="all">${lb('ll',21)}${lb('lr',21)}${ft('fl')}${ft('fr')}<g data-j="up"><path d="M126 164c-6 26-10 50-4 68 8 14 68 14 76 0 6-18 2-42-4-68-12-10-56-10-68 0Z" fill="${FSK}" stroke="${FLN}" stroke-width="3"/><ellipse cx="160" cy="208" rx="24" ry="28" fill="#fff0e0"/>${lb('al',18)}${lb('ar',18)}<g data-j="hd"><image href="img/boni-head.webp?v=1" x="91" y="28" width="138" height="132"/></g><path d="M118 156c18 15 66 15 84 0 5 7 4 14-2 19-20 13-60 13-80 0-6-5-7-12-2-19Z" fill="#fbb02d" stroke="${FLN}" stroke-width="2.500"/><path d="M152 176c-8 14-18 24-30 34l17 1 3 12c12-12 19-26 21-43Z" fill="#f98f2c" stroke="${FLN}" stroke-width="2.500" stroke-linejoin="round"/><circle cx="159" cy="177" r="9" fill="#ffc34d" stroke="${FLN}" stroke-width="2.500"/></g></g></svg>`}
+/* 보니 그리기: 얼굴(boni-head)과 스카프(boni-scarf)는 원래 그림에서 떼어 쓰고, 통통한 몸과 짧은 팔다리만 그려 움직입니다 */
+const FLN='#74260f',FCH='#f9b48f';
+function figS(id){const G=id+'g',limb=(k,w)=>`<path data-j="${k}o" fill="none" stroke="${FLN}" stroke-width="${w+5.500}" stroke-linecap="round" stroke-linejoin="round"/><path data-j="${k}" fill="none" stroke="#fcc9a6" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path data-j="${k}h" fill="none" stroke="#ffe3cd" stroke-width="${w*.42}" stroke-linecap="round" stroke-linejoin="round"/>`,
+leg=k=>`<g data-j="${k}"><path d="M-19-14C-19 4-20 12-22 17c-5 4-6 13 0 17 9 5 30 5 38 1 6-4 6-11 3-16 0-10 1-20 1-33Z" fill="url(#${G})" stroke="${FLN}" stroke-width="2.800" stroke-linejoin="round"/><ellipse cx="-3" cy="25" rx="14" ry="6" fill="#ffe3cd" opacity=".8"/></g>`,
+paw=k=>`<g data-j="${k}"><ellipse rx="17" ry="15" fill="url(#${G})" stroke="${FLN}" stroke-width="2.800"/><ellipse cy="3" rx="9" ry="7" fill="#ffe3cd"/><path d="M-6-9v4M0-10.500v4.500M6-9v4" stroke="${FLN}" stroke-width="1.800" stroke-linecap="round"/></g>`,
+eye=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="18.500" ry="18" fill="#fdd9bd"/><path d="M${x-9} ${y+3}q9-11 18 0" fill="none" stroke="#5a1c10" stroke-width="3.200" stroke-linecap="round"/>`;
+return `<svg class="fig" id="${id}" viewBox="0 -14 320 334" role="img" aria-label="동작을 보여 주는 보니"><defs><linearGradient id="${G}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9b795"/><stop offset=".45" stop-color="#fccfae"/><stop offset="1" stop-color="#fbbf9b"/></linearGradient></defs>
+<ellipse data-j="sh" cx="160" cy="304" rx="74" ry="10" fill="#a9d8bf"/><g data-j="fx" fill="none" stroke-linecap="round"><path data-j="f1" d="M42 92l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ffd257"/><path data-j="f2" d="M282 120c-6-9-19-3-15 7 2 6 9 10 15 15 6-5 13-9 15-15 4-10-9-16-15-7Z" fill="#ff7d86"/><path data-j="f3" d="M270 52l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffd257"/></g>
+<g data-j="ch" visibility="hidden"><path d="M112 262v38M208 262v38" stroke="#7d4f24" stroke-width="13" stroke-linecap="round"/><path d="M112 262v38M208 262v38" stroke="#c98a4b" stroke-width="8" stroke-linecap="round"/><rect x="92" y="250" width="136" height="20" rx="10" fill="#ff9a8b" stroke="#a5402f" stroke-width="3"/></g>
+<g data-j="all">${leg('ll')}${leg('lr')}<g data-j="up"><g data-j="ab">${limb('al',23)}${limb('ar',23)}</g><path d="M118 172c-10 22-17 50-13 76 3 20 20 27 55 27s53-7 56-27c4-26-3-54-13-76Z" fill="url(#${G})" stroke="${FLN}" stroke-width="2.800"/><path d="M146 200h34c5 20 9 38 11 54-13 6-43 6-57 0 3-17 7-35 12-54Z" fill="#fff0dd"/><path d="M147 268q14 3 27 0" fill="none" stroke="${FLN}" stroke-width="2.200" stroke-linecap="round"/>
+<g data-j="af">${limb('bl',23)}${limb('br',23)}</g><g data-j="sc"><path d="M104 176c-5 12-3 24 6 30 10 2 22 4 34 4v-26Z" fill="#fbb02d" stroke="${FLN}" stroke-width="2.200" stroke-linejoin="round"/><image href="img/boni-scarf.webp?v=1" x="92.300" y="167.800" width="144.700" height="110.500"/></g>
+<g data-j="pt">${paw('pl')}${paw('pr')}</g><g data-j="at">${limb('cl',23)}${limb('cr',23)}</g>
+<g data-j="hd"><image href="img/boni-head.webp?v=2" x="67.100" y="22" width="178.600" height="167.800"/><g data-j="ey" visibility="hidden">${eye(128.700,136.800)}${eye(191.700,133)}</g></g></g></g></svg>`}
 const mix=(a,b,q)=>a+(b-a)*q;
-function poseAt(mv,sec,seat){const f=mv.f.map(x=>({...Z0,y:0,fl:[0,0],...(seat?ZS:{}),...x,...(seat&&x.k?{l:[12,2,12,2],ls:[.45,1.25,.45,1.25]}:{}),...(seat&&x.u?{u:0,k:[x.u*.6,x.u*.6]}:{}),...(seat?{x:0}:{})})),n=f.length,w=((sec%mv.c)/mv.c)*n,i=Math.floor(w)%n,q=(1-Math.cos((w-Math.floor(w))*Math.PI))/2,A=f[i],B=f[(i+1)%n],o={};
-for(const k in A)o[k]=Array.isArray(A[k])?A[k].map((v,j)=>mix(v,B[k][j],q)):mix(A[k],B[k],q);return o}
-function drawF(svg,p,seat){if(!svg)return;const J=svg.__j??=Object.fromEntries([...svg.querySelectorAll('[data-j]')].map(e=>[e.dataset.j,e])),S=(k,a,v)=>J[k].setAttribute(a,v),R=Math.PI/180,limb=(x,y,sd,a,b,la,lb)=>{const x1=x+sd*Math.sin(a*R)*la,y1=y+Math.cos(a*R)*la;return[x,y,x1,y1,x1+sd*Math.sin(b*R)*lb,y1+Math.cos(b*R)*lb]},P=q=>`M${q[0].toFixed(1)} ${q[1].toFixed(1)}L${q[2].toFixed(1)} ${q[3].toFixed(1)}L${q[4].toFixed(1)} ${q[5].toFixed(1)}`;
-const L=36,hy=232,A=limb(143,hy,-1,p.l[0],p.l[1],L*p.ls[0],L*p.ls[1]),B=limb(177,hy,1,p.l[2],p.l[3],L*p.ls[2],L*p.ls[3]);
-A[3]-=p.k[0];A[5]-=p.k[0];B[3]-=p.k[1];B[5]-=p.k[1];const dy=seat?0:298-Math.max(A[5],B[5])-p.u;
-for(const[k,q]of[['ll',A],['lr',B]]){S(k,'d',P(q));S(k+'o','d',P(q))}
-const foot=(k,q,sd,up)=>{S(k,'cx',(q[4]+sd*4).toFixed(1));S(k,'cy',(q[5]+3-up*3).toFixed(1));S(k,'rx',(15-up*3-(p.u>3?3:0)).toFixed(1));S(k,'ry',(9+up*7+(p.u>3?p.u*.35:0)).toFixed(1))};foot('fl',A,-1,p.fl[0]);foot('fr',B,1,p.fl[1]);
-const C=limb(128,176+p.y,-1,p.a[0],p.a[1],35*p.as[0],35*p.as[1]),D=limb(192,176+p.y,1,p.a[2],p.a[3],35*p.as[2],35*p.as[3]);for(const[k,q]of[['al',C],['ar',D]]){S(k,'d',P(q));S(k+'o','d',P(q))}
-S('hd','transform',`rotate(${p.h.toFixed(1)} 160 158)`);S('up','transform',`rotate(${p.t.toFixed(1)} 160 230)`);S('all','transform',`translate(${p.x.toFixed(1)} ${dy.toFixed(1)})`);S('ch','visibility',seat?'visible':'hidden')}
+/* 동작마다 통통 튀는 크기 */
+const BNC={march:7,step:7,punch:4,cross:6,wing:3,chest:3,twist:3,reach:3,squat:0,calf:0,leg:2,one:1};
+function poseAt(mv,sec,seat){const f=mv.f.map(x=>({...Z0,y:0,d:0,q:0,fl:[0,0],...x})),n=f.length,w=((sec%mv.c)/mv.c)*n,i=Math.floor(w)%n,q=(1-Math.cos((w-Math.floor(w))*Math.PI))/2,A=f[i],B=f[(i+1)%n],o={};
+for(const k in A)o[k]=Array.isArray(A[k])?A[k].map((v,j)=>mix(v,B[k][j],q)):mix(A[k],B[k],q);
+const nm=Object.keys(MVL).find(k=>MVL[k]===mv),b=BNC[nm]??1.500,ph=mv.c<2?Math.abs(Math.sin(sec/mv.c*Math.PI*2)):(1-Math.cos(sec*Math.PI*2/Math.max(1,mv.c/Math.round(mv.c/1.400))))/2;
+o.b=b*ph*(seat?.35:1);o.w=Math.sin(sec*3.200)*(1.500+b*.35);o.z=sec;o.hp=(o.a[0]>95||o.a[2]>95||nm==='breath'||nm==='chest'&&o.a[1]>60)?1:0;if(seat){o.x*=.3;o.d=0;o.q=0}return o}
+function drawF(svg,p,seat){if(!svg)return;const J=svg.__j??=Object.fromEntries([...svg.querySelectorAll('[data-j]')].map(e=>[e.dataset.j,e])),S=(k,a,v)=>J[k].setAttribute(a,v),vis=(k,on)=>S(k,'visibility',on?'visible':'hidden'),R=Math.PI/180,F=v=>v.toFixed(1);
+/* 다리: 엉덩이에서 통째로 돌립니다. 무릎을 들면 배 앞에 발바닥이 보입니다 */
+const lift=[p.k[0]>5,p.k[1]>5];[['ll',134,-1,p.l[0],p.k[0]],['lr',186,1,p.l[2],p.k[1]]].forEach(([k,x,sd,a,u],i)=>{S(k,'transform',`translate(${x} ${F(260+Math.max(0,p.u*-.2))}) scale(${sd<0?1:-1} 1) rotate(${F(a*.9)}) scale(1 ${(1-Math.min(.3,p.d/40)+(p.u+p.b)/36).toFixed(3)})`);vis(k,!seat&&!lift[i])});
+const sp=i=>seat?[i?186:134,272-p.k[i]*.8-(p.u>0?p.u*.7:0)-p.fl[i]*12,1+p.fl[i]*.35]:[i?184:136,274-p.k[i]*.9,1];
+['pl','pr'].forEach((k,i)=>{const [x,y,z]=sp(i);S(k,'transform',`translate(${F(x+(i?p.l[2]:-p.l[0])*.25)} ${F(y)}) scale(${z.toFixed(2)})`);vis(k,seat||lift[i])});
+/* 팔: 어깨 뒤(위로 들 때), 몸 앞(내릴 때), 스카프 앞(안으로 모을 때) 세 겹 가운데 하나만 보입니다 */
+const arm=(x,sd,a,b,la,lb)=>{const x1=x+sd*Math.sin(a*R)*22*la,y0=195+p.y,y1=y0+Math.cos(a*R)*22*la,x2=x1+sd*Math.sin(b*R)*24*lb,y2=y1+Math.cos(b*R)*24*lb;return[`M${F(x)} ${F(y0)}Q${F(x1)} ${F(y1)} ${F(x2)} ${F(y2)}`,x2,y2]};
+[['l',114,-1,0],['r',206,1,2]].forEach(([k,x,sd,o])=>{const [d,hx]=arm(x,sd,p.a[o],p.a[o+1],p.as[o],p.as[o+1]),inn=sd<0?hx>108:hx<212,hi=p.a[o]>75,z=inn?'c':hi?'a':'b';for(const g of'abc')for(const t of['','o','h']){S(g+k+t,'d',d);vis(g+k+t,g===z)}});
+const by=p.d-p.u-p.b,sq=p.q*.07-p.b*.006;S('all','transform',`translate(${F(160+p.x)} ${F(300+by)}) scale(${(1+sq*.6).toFixed(3)} ${(1-sq).toFixed(3)}) translate(-160 -300)`);
+S('up','transform',`rotate(${F(p.t*.8)} 160 268)`);S('hd','transform',`translate(0 ${F(p.b*-.25)}) rotate(${F(p.h*.8+p.w*.35)} 160 182)`);S('sc','transform',`rotate(${F(p.w*.5)} 160 200)`);
+S('sh','rx',F(74-p.b*2-p.u));S('sh','cx',F(160+p.x));vis('ch',seat);vis('ey',p.hp||p.z%3.700<.16);
+['f1','f2','f3'].forEach((k,i)=>S(k,'opacity',p.hp?(.55+.45*Math.sin(p.z*4+i*2)).toFixed(2):'0'))}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 움직임을 줄인 기기에서는 가장 큰 동작에서 멈춘 그림을 보여 줍니다 */
 const stillT=mv=>mv.c/mv.f.length*(mv.f.length>1?1:0);
@@ -1055,6 +1073,6 @@ if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
 }
-const getJ0=async f=>{const r=await fetch(f+'?v=01d0500');if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+'?v=01d0540');if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
