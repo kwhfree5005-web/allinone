@@ -1588,7 +1588,13 @@ if(D[k][N]>=1e9)continue;for(let l=k,j=N;l>1;l--){j=B[l][j];put.push(S[j])}}}
 put.sort((a,b)=>b.o-a.o).forEach(x=>{const b=document.createElement('br');b.className='mb';if(x.o<0)x.n.parentElement.closest('.ph,.tag').before(b);else if(x.o===0&&x.n.previousSibling===null&&x.n.parentElement.matches('b,a,span')&&!x.n.parentElement.matches(MBL))x.n.parentElement.before(b);else x.n.splitText(x.o).before(b)})})}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{btnRows();mbreak()},150)});document.addEventListener('toggle',()=>{btnRows();mbreak()},true);document.fonts?.ready.then(()=>{main.querySelectorAll('.brk').forEach(x=>x.remove());btnRows();mbreak()});
 new MutationObserver((ms,o)=>{for(const m of ms)m.addedNodes.forEach(lines);folds();trAll();btnRows();mbreak();o.takeRecords()}).observe(document.body,{childList:true,subtree:true});
-if(/\.github\.io$/.test(location.hostname)){const im=new Image;im.alt='오늘 방문자 수';im.src='https://hits.sh/'+location.hostname+location.pathname.replace(/\/(index\.html)?$/,'')+'.svg?view=today-total&style=flat-square&label='+encodeURIComponent('오늘 / 전체')+'&color=0b57c4&labelColor=4f6080';$('visits').append('방문자 수',im)}else $('visits').textContent='방문자 수는 GitHub 주소에서 표시됩니다.';
+/* 방문자 수. 오늘은 한 기기를 하루에 한 번, 전체는 한 기기를 처음 한 번만 셉니다. 저장이 막힌 기기는 세지 않고 숫자만 보여 줍니다. */
+if(/\.github\.io$/.test(location.hostname))(async()=>{const d=new Date(Date.now()+324e5).toISOString().slice(0,10).replace(/-/g,''),
+one=async(k,mk,v)=>{const cnt=lget(mk)!==v&&(lset('a2z-vt','1'),lget('a2z-vt')==='1'),r=await fetch('https://abacus.jasoncameron.dev/'+(cnt?'hit':'get')+'/kwhfree5005-allinone/'+k,{cache:'no-store',referrerPolicy:'no-referrer'});
+if(r.status===404)return 0;if(!r.ok)throw 0;const n=(await r.json()).value;if(cnt)lset(mk,v);return n};
+try{const [t,a]=await Promise.all([one('day-'+d,'a2z-vday',d),one('devices','a2z-vall','1')]);
+$('visits').innerHTML='<span>방문자 수</span><div><span>오늘</span> <b>'+(+t).toLocaleString()+'</b> · <span>전체</span> <b>'+(+a).toLocaleString()+'</b></div>'}catch(e){$('visits').textContent=''}})();
+else $('visits').textContent='방문자 수는 GitHub 주소에서 표시됩니다.';
 if(P().rg)try{await setRegion(P().rg)}catch(e){toast('지역 자료를 불러오지 못했습니다')}
 setBig(lget('a2z-big')==='1');
 setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko',1);
