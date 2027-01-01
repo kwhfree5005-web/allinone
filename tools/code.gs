@@ -1,7 +1,9 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (4판: 바로 공개, 답글, 공감, 블라인드, 글쓰기 막기, 사진·PDF 첨부, 관리자용 조회수)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (5판: 4판 기능 + 버스·지하철 도착정보)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
+ * 버스·지하철 인증키: 같은 곳에 TAGO 라는 이름으로 공공데이터포털 일반 인증키를 넣고, 함수 고르는 칸에서 busTest를 골라 실행하면 자료가 잘 오는지 기록에 나옵니다.
+ * 수도권 지하철 실시간(선택): SUBWAY 라는 이름으로 서울 열린데이터광장의 지하철 인증키를 넣습니다. 없으면 시간표로 나옵니다.
  * 붙여 넣고 저장한 뒤 위쪽 함수 고르는 칸에서 setup을 골라 '실행'을 한 번 누르고 권한을 허용합니다. (첨부를 내 드라이브에 저장하는 권한)
  * 그다음에는 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 순서로 올려야 주소가 바뀌지 않습니다.
  * 전국판(v=2)에서 쓴 글과 댓글은 바로 공개되고, 부산판에서 쓴 글은 예전처럼 관리자가 확인한 뒤 공개됩니다.
@@ -30,6 +32,7 @@ function doPost(e) {
   try { q = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (q && q.a === 'tr') { try { return out_(tr_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   if (q && (q.a === 'file' || q.a === 'get')) { try { return out_(q.a === 'file' ? put_(q) : get_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
+  if (q && /^(stop|arv|sub)$/.test(q.a)) { try { return out_(q.a === 'stop' ? stop_(q) : q.a === 'arv' ? arv_(q) : sub_(q)); } catch (err) { return out_({ ok: false, err: /^(nokey|limit|busy)$/.test(err.message) ? err.message : 'server' }); } }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out_({ ok: false, err: 'busy' });
   try { return out_(run_(q)); }
@@ -294,3 +297,158 @@ function trSheet_() {
   return sh;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ===== 버스·지하철 도착정보 =====  인증키가 사이트에 드러나지 않게 여기서 대신 받아 보냅니다. 같은 정류장은 잠깐 모아 두어 하루 호출 한도를 아낍니다 */
+function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
+function arr_(x) { return !x ? [] : Array.isArray(x) ? x : [x]; }
+/* 받은 것을 sec초 동안 모아 둡니다. 실패는 모아 두지 않습니다 */
+function keep_(k, sec, f) {
+  var c = CacheService.getScriptCache(), v = c.get(k);
+  if (v) return JSON.parse(v);
+  var o = f(), t = JSON.stringify(o);
+  if (t.length < 30000) c.put(k, t, sec);
+  return o;
+}
+/* 1분에 200번까지만 밖으로 묻습니다 */
+function pull_(url) {
+  var c = CacheService.getScriptCache(), m = 'pl' + Math.floor(Date.now() / 60000), n = +(c.get(m) || 0);
+  if (n >= 200) throw new Error('busy');
+  c.put(m, String(n + 1), 90);
+  var t = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText();
+  try { return JSON.parse(t); } catch (e) {}
+  if (/LIMITED_NUMBER|EXCEEDS/i.test(t)) throw new Error('limit');
+  if (/SERVICE_?KEY|ACCESS_DENIED|PERMISSION_DENIED|NOT_REGISTERED|Unauthorized|Forbidden|EXPIRED/i.test(t)) throw new Error('nokey');
+  throw new Error('server');
+}
+function key_() { var k = prop_('TAGO'); if (!k) throw new Error('nokey'); return /%[0-9A-F]{2}/i.test(k) ? k : encodeURIComponent(k); }
+function qs_(o) { return Object.keys(o).map(function (k) { return '&' + k + '=' + encodeURIComponent(o[k]); }).join(''); }
+function tago_(path, o) {
+  var j = pull_('https://apis.data.go.kr/1613000/' + path + '?serviceKey=' + key_() + '&_type=json' + qs_(o)), r = j.response || {}, h = r.header || {}, cd = String(h.resultCode || '');
+  if (!/^0+$/.test(cd)) throw new Error(cd === '22' ? 'limit' : /^(20|30|31)$/.test(cd) ? 'nokey' : 'server');
+  return { l: arr_(((r.body || {}).items || {}).item), n: +((r.body || {}).totalCount) || 0 };
+}
+function seoul_(path, o) {
+  var j = pull_('http://ws.bus.go.kr/api/rest/stationinfo/' + path + '?serviceKey=' + key_() + '&resultType=json' + qs_(o)), cd = String((j.msgHeader || {}).headerCd);
+  if (cd === '4') return [];      /* 결과 없음 */
+  if (cd !== '0') throw new Error(cd === '7' ? 'nokey' : 'server');
+  return arr_((j.msgBody || {}).itemList);
+}
+function dist_(a, b, c, d) { var x = (d - b) * Math.cos(a * Math.PI / 180), y = c - a; return Math.round(Math.sqrt(x * x + y * y) * 111195); }
+/* 여러 곳에 물어 하나라도 오면 그것을 씁니다 */
+function any_(fs) {
+  var out = [], er = null, ok = 0;
+  fs.forEach(function (f) { try { out = out.concat(f()); ok++; } catch (e) { if (!er || er.message === 'server') er = e; } });
+  if (!ok) throw er;
+  return { l: out, part: er ? 1 : 0 };
+}
+
+/* 가까운 정류장: [이름, 정류장 번호, 거리(m), 위도, 경도, [[도시코드(S는 서울), 정류장 ID], ...]] */
+function stop_(q) {
+  var la = +q.la, lo = +q.lo;
+  if (!(la > 32.5 && la < 39 && lo > 124 && lo < 132)) return { ok: false, err: 'bad' };
+  la = +la.toFixed(4); lo = +lo.toFixed(4); key_();
+  var k = 'st' + la + ',' + lo, c = CacheService.getScriptCache(), v = c.get(k);
+  if (v) return JSON.parse(v);
+  var fs = [function () {
+    return tago_('BusSttnInfoInqireService/getCrdntPrxmtSttnList', { gpsLati: la, gpsLong: lo, numOfRows: 60, pageNo: 1 }).l.map(function (x) {
+      return [String(x.nodenm), x.nodeno ? String(x.nodeno) : '', dist_(la, lo, +x.gpslati, +x.gpslong), +x.gpslati, +x.gpslong, [[String(x.citycode), String(x.nodeid)]]]; });
+  }];
+  if (la > 37.41 && la < 37.72 && lo > 126.74 && lo < 127.2) fs.push(function () {
+    return seoul_('getStationByPos', { tmX: lo, tmY: la, radius: 500 }).filter(function (x) { return +x.arsId; }).map(function (x) {
+      return [String(x.stationNm), String(x.arsId), dist_(la, lo, +x.gpsY, +x.gpsX), +x.gpsY, +x.gpsX, [['S', String(x.arsId)]]]; });
+  });
+  var g = any_(fs), out = [], nm = function (s) { return s.replace(/[\s.·,()]/g, ''); };
+  /* 같은 정류장이 도시마다 따로 있으면 하나로 묶습니다. 같은 도시 안의 같은 이름은 길 건너편이라 묶지 않습니다 */
+  g.l.sort(function (a, b) { return a[2] - b[2]; }).forEach(function (x) {
+    var o = out.filter(function (y) { return nm(y[0]) === nm(x[0]) && dist_(x[3], x[4], y[3], y[4]) <= 25 && !y[5].some(function (z) { return z[0] === x[5][0][0]; }); })[0];
+    if (o) { o[5].push(x[5][0]); if (!o[1]) o[1] = x[1]; } else out.push(x);
+  });
+  if (g.part && !out.length) throw new Error('server');
+  var r = { ok: true, l: out.slice(0, 12), part: g.part };
+  c.put(k, JSON.stringify(r), g.part ? 300 : 21600);      /* 한쪽만 왔으면 금방 다시 묻습니다 */
+  return r;
+}
+
+/* 도착 예정: [노선, 남은 초, 남은 정류장 수(-1은 모름), 저상버스 1, 노선 종류] */
+function arv_(q) {
+  var s = (Array.isArray(q.s) ? q.s : []).slice(0, 3).filter(function (x) { return Array.isArray(x) && /^(S|\d{1,6})$/.test(x[0]) && /^[A-Za-z0-9_-]{1,30}$/.test(x[1]); });
+  if (!s.length) return { ok: false, err: 'bad' };
+  return keep_('ar' + s.join('|'), 20, function () {
+    var g = any_(s.map(function (x) { return function () { return x[0] === 'S' ? arS_(x[1]) : arT_(x[0], x[1]); }; })), seen = {};
+    /* 두 도시 자료에 함께 나온 같은 버스는 한 번만 */
+    var l = g.l.sort(function (a, b) { return a[1] - b[1]; }).filter(function (r) { var k = r[0] + '/' + (r[2] < 0 ? 't' + Math.round(r[1] / 60) : r[2]); if (s.length > 1 && seen[k]) return false; return seen[k] = true; });
+    return { ok: true, at: Date.now(), l: l.slice(0, 60), part: g.part };
+  });
+}
+function arT_(c, n) {
+  return tago_('ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList', { cityCode: c, nodeId: n, numOfRows: 100, pageNo: 1 }).l.map(function (x) {
+    return [String(x.routeno), +x.arrtime || 0, x.arrprevstationcnt === undefined || x.arrprevstationcnt === '' ? -1 : +x.arrprevstationcnt, /저상/.test(x.vehicletp) ? 1 : 0, String(x.routetp || '')]; });
+}
+function arS_(n) {
+  var out = [];
+  seoul_('getStationByUid', { arsId: n }).forEach(function (x) {
+    [1, 2].forEach(function (i) {
+      var m = String(x['arrmsg' + i] || ''), t = m.match(/(?:(\d+)분)?\s*(?:(\d+)초)?\s*후/), c = m.match(/\[(\d+)번째/), low = +x['busType' + i] === 1 ? 1 : 0;
+      if (/곧\s*도착/.test(m)) out.push([String(x.rtNm), 0, c ? +c[1] : -1, low, '']);
+      else if (t && (t[1] || t[2])) out.push([String(x.rtNm), (+t[1] || 0) * 60 + (+t[2] || 0), c ? +c[1] : -1, low, '']);
+    });
+  });
+  return out;
+}
+
+/* 지하철. nm 역 이름(‘역’ 없이), rg 지역, d 시간표(01 평일, 02 토요일, 03 휴일).
+   시간표: l = [[노선, 상행 [[시각(분, 자정 넘으면 1440 이상), 가는 곳], ...], 하행 [...]], ...]
+   수도권 실시간: rt = [[노선, 가는 곳과 방면, 남은 초(-1은 모름), 안내말], ...] */
+var SUBRG = { busan: /^MTR(BS|BG|KR)/, gyeongnam: /^MTR(BS|BG|KR)/, ulsan: /^MTRKR/, daegu: /^MTR(DG|KR)/, gyeongbuk: /^MTR(DG|KR)/, daejeon: /^MTRDJ/, jngj: /^MTRGJ/ }, SUBN = /^MTR(BS|BG|DG|DJ|GJ)/;
+var SUBLN = { 1001: '1호선', 1002: '2호선', 1003: '3호선', 1004: '4호선', 1005: '5호선', 1006: '6호선', 1007: '7호선', 1008: '8호선', 1009: '9호선', 1032: 'GTX-A', 1061: '중앙선', 1063: '경의중앙선', 1065: '공항철도', 1067: '경춘선', 1075: '수인분당선', 1077: '신분당선', 1081: '경강선', 1092: '우이신설선', 1093: '서해선', 1094: '신림선' };
+function sub_(q) {
+  var nm = String(q.nm || '').replace(/\s/g, '').slice(0, 30), rg = String(q.rg || ''), d = String(q.d || '');
+  if (!/^[가-힣A-Za-z0-9.·()-]+$/.test(nm) || !/^[a-z]{0,12}$/.test(rg) || !/^0[123]$/.test(d)) return { ok: false, err: 'bad' };
+  var re = Object.prototype.hasOwnProperty.call(SUBRG, rg) ? SUBRG[rg] : null, rt = null;
+  if (!re && prop_('SUBWAY')) try { rt = keep_('rt' + nm, 15, function () { return { at: Date.now(), l: rt_(nm) }; }); } catch (e) {}
+  if (rt && rt.l.length) return { ok: true, at: rt.at, rt: rt.l };
+  key_();
+  var ids = keep_('si' + rg + nm, 21600, function () {
+    var eq = function (s) { return String(s).replace(/\s/g, '').replace(/\(.*?\)/g, '').replace(/(.)역$/, '$1'); };
+    return tago_('SubwayInfo/GetKwrdFndSubwaySttnList', { subwayStationName: nm.replace(/\(.*?\)/g, ''), numOfRows: 50, pageNo: 1 }).l.filter(function (x) {
+      var id = String(x.subwayStationId);
+      return eq(x.subwayStationName) === eq(nm) && (re ? re.test(id) : !SUBN.test(id) && !/동해|대경/.test(x.subwayRouteName));
+    }).map(function (x) { return [String(x.subwayStationId), String(x.subwayRouteName)]; }).slice(0, 6);
+  });
+  var l = ids.map(function (s) { return [s[1]].concat(['U', 'D'].map(function (w) { return keep_('sc' + s[0] + d + w, 21600, function () { return day_(s[0], d, w); }); })); });
+  return { ok: true, at: Date.now(), l: l.filter(function (x) { return x[1].length || x[2].length; }) };
+}
+function day_(id, d, w) {
+  var out = [], seen = {}, n = 0, p = 1, r;
+  do {
+    r = tago_('SubwayInfo/GetSubwaySttnAcctoSchdulList', { subwayStationId: id, dailyTypeCode: d, upDownTypeCode: w, numOfRows: 500, pageNo: p });
+    n += r.l.length;
+    r.l.forEach(function (x) {
+      var t = ('000000' + x.depTime).slice(-6), ar = String(x.arrTime || '0');
+      if (!/^\d{6}$/.test(t) || +t === 0) return;      /* 떠나는 시각이 없는 줄(종점 도착) */
+      var m = +t.slice(0, 2) * 60 + +t.slice(2, 4); if (m < 180) m += 1440;
+      var e = String(x.endSubwayStationNm || '').replace(/(.)역$/, '$1');
+      if (!seen[m + e]) { seen[m + e] = 1; out.push([m, e]); }
+    });
+  } while (r.l.length && n < r.n && ++p <= 4);
+  return out.sort(function (a, b) { return a[0] - b[0]; });
+}
+function rt_(nm) {
+  var j = pull_('http://swopenapi.seoul.go.kr/api/subway/' + encodeURIComponent(prop_('SUBWAY')) + '/json/realtimeStationArrival/0/40/' + encodeURIComponent(nm));
+  return arr_(j.realtimeArrivalList).map(function (x) {
+    var b = +x.barvlDt || 0, old = b ? Math.round((Date.now() - new Date(String(x.recptnDt).replace(' ', 'T') + '+09:00').getTime()) / 1000) : 0;
+    return [SUBLN[x.subwayId] || '', String(x.trainLineNm || ''), b ? Math.max(0, b - (old > 0 && old < 600 ? old : 0)) : -1, String(x.arvlMsg2 || '')];
+  });
+}
+
+/* 인증키를 넣은 뒤 실행해 보세요. 기록에 다섯 줄이 나옵니다 */
+function busTest() {
+  var say = function (t, f) { var m; try { m = '성공: ' + f(); } catch (e) { m = { nokey: '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; } Logger.log(t + ' ' + m); };
+  var st = [];
+  say('① 버스정류소정보', function () { st = tago_('BusSttnInfoInqireService/getCrdntPrxmtSttnList', { gpsLati: 35.1798, gpsLong: 129.075, numOfRows: 10, pageNo: 1 }).l; if (!st.length) throw new Error('부산시청 옆 정류장이 비어 있습니다'); return st[0].nodenm + ' 등 ' + st.length + '곳'; });
+  say('② 버스도착정보', function () { return '그 정류장에 오는 버스 ' + arT_(st[0] ? st[0].citycode : 21, st[0] ? st[0].nodeid : 'BSB505780000').length + '대'; });
+  say('③ 지하철정보', function () { var l = tago_('SubwayInfo/GetKwrdFndSubwaySttnList', { subwayStationName: '서면', numOfRows: 10, pageNo: 1 }).l; if (!l.length) throw new Error('서면역이 나오지 않습니다'); return l.map(function (x) { return x.subwayStationName + '(' + x.subwayRouteName + ', ' + x.subwayStationId + ')'; }).join(', '); });
+  say('④ 서울 정류소정보', function () { return '서울시청 옆 정류장 ' + seoul_('getStationByPos', { tmX: 126.978, tmY: 37.5665, radius: 300 }).length + '곳'; });
+  if (prop_('SUBWAY')) say('⑤ 수도권 지하철 실시간', function () { var n = rt_('시청').length; if (!n) throw new Error('열차가 나오지 않습니다(새벽이면 정상)'); return '시청역 열차 ' + n + '대'; });
+  else Logger.log('⑤ 수도권 지하철 실시간: 인증키(SUBWAY)가 없어 시간표로 나옵니다');
+}
