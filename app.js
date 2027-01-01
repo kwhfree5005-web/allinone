@@ -865,7 +865,7 @@ const wxS='<section id="wx" class="wx" aria-label="오늘 날씨"></section>';
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('wx')){WX.e='';wxGo()}});setInterval(()=>{if(!document.hidden&&$('wx'))wxGo()},6e5);
 function home(){const p=P(),cur=S.find(s=>s.id===p.stage),tot=S.reduce((a,s)=>a+s.ck.length,0),dn=S.reduce((a,s)=>a+pct(s).n,0),nx=nextList(),m=months(p.birth);
 const going=A.filter(a=>['준비 중','신청함','심사 중'].includes(p.apply[a.id]?.st)),todo=cur.ck.map((c,i)=>[c,i]).filter(([,i])=>!(p.ck[cur.id]||[]).includes(i)).slice(0,3);
-return `<div class="hero"><div class="in hwx">${wxS}<h1>삶의 모든 단계를 <span class="hl">함께합니다</span></h1><p>${RS()}의 장애인과 가족 여러분의 오늘과 내일을 응원합니다.<br>발달을 살피는 첫걸음부터 성인기의 삶까지, 필요한 정보와 서비스를 정성껏 안내해 드립니다.</p><form class="sfind" data-f="find" role="search"><input id="hq" type="search" placeholder="예: 언어치료, 통학비, 서울맹학교" aria-label="사이트 전체 검색"><button class="b p">찾기</button></form>${steps(cur,todo,going)}</div>${map()}</div>${backNote()}
+return `<div class="hero"><div class="in hwx">${wxS}<h1>당신의 모든 삶을 <span class="hl">응원합니다</span></h1><p>${RS()}의 장애인과 가족 여러분의 오늘과 내일을 응원합니다.<br>발달을 살피는 첫걸음부터 성인기의 삶까지, 필요한 정보와 서비스를 정성껏 안내해 드립니다.</p><form class="sfind" data-f="find" role="search"><input id="hq" type="search" placeholder="예: 언어치료, 통학비, 서울맹학교" aria-label="사이트 전체 검색"><button class="b p">찾기</button></form>${steps(cur,todo,going)}</div>${map()}</div>${backNote()}
 <div class="in">${favH()}${own()}<section class="now"><div><div class="row sp"><h2>지금 할 일</h2><a class="s" href="#${cur.id}">${cur.n} 열기</a></div>
 ${todo.length?`<div class="bsay"><img src="${bn('go')}" alt="" height="88"><p>오늘은 이것부터 해 볼까요?</p></div><div class="ck">${todo.map(([c,i])=>`<div class="row" style="flex-wrap:nowrap"><label><input type="checkbox" id="h-${i}" data-c="ck" data-id="${cur.id}" data-i="${i}" aria-label="${c} 마침"></label><a href="#${cur.id}" data-a="gtd" data-k="${cur.id}-${i}">${c}</a></div>`).join('')}</div>`:bE('jump','<p>이 단계의 할 일을 모두 마쳤습니다.</p>')}
 ${field('stage','지금 있는 단계',`<select id="stage" data-c="stage">${S.map(s=>`<option value="${s.id}" ${s.id===p.stage?'selected':''}>${s.n}</option>`).join('')}</select>`)}</div>
@@ -1455,6 +1455,6 @@ setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko'
 if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')praise();
 {let h=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)h=Date.now();else if(h&&Date.now()-h>18e5&&!MV.on&&!QZ&&!dlg.open)praise()})}
 }
-const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d1420':f==='data/joke.json'?'?v=01d0901':'?v=01d1420'));if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d1425':f==='data/joke.json'?'?v=01d0901':'?v=01d1420'));if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
