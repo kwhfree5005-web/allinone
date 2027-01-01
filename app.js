@@ -1492,6 +1492,6 @@ setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko'
 if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')praise();
 {let h=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)h=Date.now();else if(h&&Date.now()-h>18e5&&!MV.on&&!QZ&&!dlg.open)praise()})}
 }
-const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d1900':f==='data/joke.json'?'?v=01d0901':'?v=01d1900'));if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d1930':f==='data/joke.json'?'?v=01d0901':'?v=01d1930'));if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
