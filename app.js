@@ -863,8 +863,20 @@ const bn=k=>`img/boni-${k}.webp?v=01c0101`,bE=(k,t)=>`<div class="be"><img src="
 /* 퀴즈 */
 const FTX={ribbon:'먼저 걸은 길에 리본을 묶어 두었어요.',go:'<span>어두움이 깊을수록</span> <span>새벽은 더 가까이 있습니다.</span>',rest:'천천히 가도 괜찮아요.',map:'<span>길고 험한 길도</span> <span>즐겁고 편안한 길도</span><br><span>결국은 한 걸음부터입니다.</span>',jump:'오늘도 잘하고 계세요.',bus:'보니가 안전하고 편안하게 모셔드릴게요.'},FTP={ride:'bus',home:'map',best:'jump',quiz:'map',move:'go',trip:'jump',food:'rest',faith:'go',joke:'jump',word:'map',sudoku:'rest',talk:'go',near:'go',org:'rest',fit:'jump',gen:'go',memo:'go',record:'map',scrap:'jump',print:'map',backup:'ribbon',search:'rest',ask:'rest',admin:'rest'};
 /* 그림은 같아도 말은 다르게 할 화면 */
+/* 긴 말: |는 좁은 화면에서 줄을 바꿔도 좋은 자리입니다 */
+const FTL={sudoku:'세상이 미처 보지 못한|아이의 속도를|끝까지 믿어준 사람은|언제나 부모님이었습니다.',
+voca:'작은 진전 하나를|지켜내기 위해|삼킨 눈물과 밤잠이|아이의 내일을|단단하게 만들었습니다.',
+best:'남들보다 한 걸음|늦어도 괜찮다고|말해준 그 품이|아이에게는|가장 넓은 세상이었습니다.',
+faith:'무거운 책임 앞에서도|아이의 손을 놓지 않은|그 용기가|이미 기적입니다.',
+trip:'완벽한 계획보다|매일 건넨|따뜻한 눈맞춤이|아이의 마음을|가장 멀리 데려갔습니다.',
+joke:'지친 날에도|다시 웃어 보려 애쓴|부모님의 마음은|어떤 말로도|다 헤아릴 수 없습니다.',
+word:'아이가 세상에|적응한 것이 아니라,|부모님의 사랑이|아이를 세상과|이어주었습니다.',
+move:'묵묵히 견뎌온 시간들은|헛되지 않았고,|아이의 미소 속에|고스란히 남아 있습니다.',
+quiz:'혼자 걷는 법을|배우는 동안에도,|부모님은 늘|가장 든든한 등대였습니다.',
+food:'흔들리는 날들 속에서도|지켜낸 그 다정함이|가정이라는|가장 안전한|울타리가 되었습니다.'};
+const fTl=x=>LANG==='ko'?x.split('|').map(y=>`<span>${y}</span>`).join(' '):x.split('|').join(' ');
 const FTC={talk:'<span>오늘도 아이의 곁을 지키는</span> <span>부모님의 걸음은 그 자체로</span> <span>가장 깊고 위대한 사랑입니다.</span>',find:'<span>기쁨은 나누면 시샘을 사고</span><br><span>아픔은 나누면</span> <span>정말로 절반이 됩니다.</span>',step:'<span>갈 곳을 바라본다는 건</span> <span>이미 도착을</span> <span>앞두었다는 것입니다.</span>',fav:'<span>손을 뻗지 않으면</span> <span>손을 잡을 수 없습니다.</span>'};
-const bFoot=(cur,s,t)=>{const k=s?({find:'rest',apply:'ribbon'}[t]||['go','rest','map','ribbon'][S.indexOf(s)%4]):FTP[cur]||'go';return `<div class="bft noprt"><img src="${bn(k)}" alt="" height="118" loading="lazy"><p>${FTC[s?t==='find'?t:k==='go'&&'step':cur]||FTX[k]}</p></div>`};
+const bFoot=(cur,s,t)=>{const k=s?({find:'rest',apply:'ribbon'}[t]||['go','rest','map','ribbon'][S.indexOf(s)%4]):FTP[cur]||'go';return `<div class="bft noprt"><img src="${bn(k)}" alt="" height="118" loading="lazy"><p>${!s&&FTL[cur]?fTl(FTL[cur]):FTC[s?t==='find'?t:k==='go'&&'step':cur]||FTX[k]}</p></div>`};
 /* 메인화면에서 커뮤니티로 가는 띠 */
 const cBand=()=>`<section class="cmbd"><svg class="sky" viewBox="0 0 400 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M440-66H366L210 220h70ZM440-30 300 220h60l80-140Z" fill="#fff" opacity=".17"/><g fill="#fff" opacity=".72"><path d="M218 62a9 9 0 0 1 3-17 14 14 0 0 1 26-4 11 11 0 0 1 13 21Z"/><path d="M360 50a9 9 0 0 1 3-17 14 14 0 0 1 26-4 11 11 0 0 1 13 21Z"/></g><path d="M258 18l2.500 7.500L268 28l-7.500 2.500L258 38l-2.500-7.500L248 28l7.500-2.500ZM384 92l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM222 104l1.500 4.500L228 110l-4.500 1.500L222 116l-1.500-4.500L216 110l4.500-1.500Z" fill="#fff8c9"/><g fill="none" stroke="#3f9a55" stroke-width="2.500" stroke-linecap="round"><path d="M382 208v-14"/></g><g fill="#fff"><circle cx="377" cy="190" r="4.500"/><circle cx="387" cy="190" r="4.500"/><circle cx="382" cy="185" r="4.500"/><circle cx="382" cy="195" r="4.500"/></g><circle cx="382" cy="190" r="3" fill="#ffc93d"/></svg><div class="tx"><h2>커뮤니티<svg viewBox="0 0 34 30" width="32" height="28" aria-hidden="true"><path d="M17 2C8 2 2 7 2 13.500c0 4 2.300 7.300 6 9.300L7 28l6.500-3.600c1.100.2 2.300.3 3.500.3 9 0 15-4.900 15-11.300S26 2 17 2Z" fill="#fff" stroke="#17408f" stroke-width="2.400" stroke-linejoin="round"/><g fill="#17408f"><circle cx="10.500" cy="13.500" r="2"/><circle cx="17" cy="13.500" r="2"/><circle cx="23.500" cy="13.500" r="2"/></g></svg></h2><p>앞서간 가족의 경험이 뒤따르는 가족의 길잡이가 됩니다.</p><a class="b" href="#talk"><span>이야기 나누러 가기</span><svg viewBox="0 0 20 16" width="19" height="15" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h16M12 2l6 6-6 6"/></svg></a></div><img src="${bn('ribbon')}" alt="" width="541" height="486" loading="lazy"></section>`;
 /* '관리자' 버튼 하나로 글 남기기, 답변 보기, 비밀번호로 들어가기를 모두 합니다 */
@@ -1604,6 +1616,6 @@ setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko'
 if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')prIn();
 {let h=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)h=Date.now();else if(h&&Date.now()-h>18e5&&!MV.on&&!QZ&&!VQ&&!dlg.open)prIn()})}
 }
-const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=02d0003':f==='data/joke.json'?'?v=01d0901':'?v=01d1930'));if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=02d0010':f==='data/joke.json'?'?v=01d0901':'?v=01d1930'));if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
