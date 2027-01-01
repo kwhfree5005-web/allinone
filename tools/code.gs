@@ -1,5 +1,5 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (7판: 4판 기능 + 버스·지하철 도착정보 + 대중교통 길 안내)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (8판: 4판 기능 + 버스·지하철 도착정보 + 대중교통 길 안내 + 공유 킥보드 찾기)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
  * 버스·지하철 인증키: 같은 곳에 TAGO 라는 이름으로 공공데이터포털 일반 인증키를 넣고, 함수 고르는 칸에서 busTest를 골라 실행하면 자료가 잘 오는지 기록에 나옵니다.
@@ -33,7 +33,7 @@ function doPost(e) {
   try { q = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (q && q.a === 'tr') { try { return out_(tr_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   if (q && (q.a === 'file' || q.a === 'get')) { try { return out_(q.a === 'file' ? put_(q) : get_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
-  if (q && /^(stop|arv|sub|way)$/.test(q.a)) { try { return out_(q.a === 'way' ? way_(q) : q.a === 'stop' ? stop_(q) : q.a === 'arv' ? arv_(q) : sub_(q)); } catch (err) { return out_({ ok: false, err: /^(nokey|limit|busy)$/.test(err.message) ? err.message : 'server' }); } }
+  if (q && /^(stop|arv|sub|way|pm)$/.test(q.a)) { try { return out_(q.a === 'pm' ? pm_(q) : q.a === 'way' ? way_(q) : q.a === 'stop' ? stop_(q) : q.a === 'arv' ? arv_(q) : sub_(q)); } catch (err) { return out_({ ok: false, err: /^(nokey|limit|busy)$/.test(err.message) ? err.message : 'server' }); } }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out_({ ok: false, err: 'busy' });
   try { return out_(run_(q)); }
@@ -479,6 +479,39 @@ function way_(q) {
 }
 
 /* 인증키를 넣은 뒤 실행해 보세요. 기록에 여섯 줄이 나옵니다 */
+/* 가까운 공유 킥보드·자전거(국토교통부 TAGO 공유 퍼스널모빌리티정보). ad는 그곳의 주소.
+   l = [[운영사, 거리(m), 배터리(%, -1은 모름), 위도, 경도], ...], n은 그 지역에서 자료를 내는 운영사 수 */
+var PMSD = { '충청북': '충북', '충청남': '충남', '전라북': '전북', '전라남': '전남', '경상북': '경북', '경상남': '경남' };
+function pmIn_(city, ad) {
+  var sh = function (w) { w = w.replace(/(특별자치시|특별자치도|특별시|광역시)$/, ''); Object.keys(PMSD).forEach(function (k) { if (w.indexOf(k) === 0) w = PMSD[k]; }); return w.length > 2 ? w.replace(/[시군구도]$/, '') : w; };
+  var a = String(ad).split(/\s+/).map(sh), t = String(city || '').split(/\s+/).filter(Boolean).map(sh);
+  return t.length > 0 && t.every(function (w) { return a.indexOf(w) >= 0; });
+}
+function pmAll_() {
+  return keep_('pmop', 21600, function () {
+    return tago_('PersonalMobilityInfo/GetPMProvider', { numOfRows: 500, pageNo: 1 }).l.map(function (x) { return [String(x.providername), String(x.citycode), String(x.cityname)]; }); });
+}
+function pmOf_(x, k) { var n = Object.keys(x).filter(function (y) { return k.test(y); })[0]; return n === undefined || x[n] === '' || x[n] === null ? NaN : +x[n]; }
+function pm_(q) {
+  var la = +(+q.la).toFixed(4), lo = +(+q.lo).toFixed(4), ad = String(q.ad || '').slice(0, 80);
+  if (!(la > 32.5 && la < 39 && lo > 124 && lo < 132) || !ad) return { ok: false, err: 'bad' };
+  return keep_('pm' + la + ',' + lo, 60, function () {
+    var ops = pmAll_().filter(function (o) { return pmIn_(o[2], ad); }).slice(0, 8);
+    if (!ops.length) return { ok: true, l: [], n: 0, part: 0 };
+    var g = any_(ops.map(function (o) { return function () {
+      var out = [], p = 1, r;
+      do {
+        r = tago_('PersonalMobilityInfo/GetPMListByProvider', { cityCode: o[1], providerName: o[0], numOfRows: 1000, pageNo: p });
+        r.l.forEach(function (x) {
+          var a = pmOf_(x, /^lat/i), b = pmOf_(x, /^(lon|lng|lot)/i), bt = pmOf_(x, /batt?er/i), m = dist_(la, lo, a, b);
+          if (m <= 700) out.push([o[0], m, isNaN(bt) ? -1 : Math.round(bt), a, b]);
+        });
+      } while (r.n > p * 1000 && ++p <= 4);
+      return out; }; }));
+    return { ok: true, l: g.l.sort(function (a, b) { return a[1] - b[1]; }).slice(0, 60), n: ops.length, part: g.part };
+  });
+}
+
 function busTest() {
   var say = function (t, f) { var m; LAST = ''; try { m = '성공: ' + f(); } catch (e) { m = { nokey: /⑥/.test(t) ? '실패: KAKAO 키가 없거나 REST API 키가 아닙니다.' : '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; if (LAST) m += ' / 받은 내용: ' + LAST; } Logger.log(t + ' ' + m); };
   var st = [];
@@ -487,6 +520,7 @@ function busTest() {
   say('③ 지하철정보', function () { var l = tago_('SubwayInfo/GetKwrdFndSubwaySttnList', { subwayStationName: '서면', numOfRows: 10, pageNo: 1 }).l; if (!l.length) throw new Error('서면역이 나오지 않습니다'); return l.map(function (x) { return x.subwayStationName + '(' + x.subwayRouteName + ', ' + x.subwayStationId + ')'; }).join(', '); });
   say('④ 서울 정류소정보', function () { return '서울시청 옆 정류장 ' + seoul_('getStationByPos', { tmX: 126.978, tmY: 37.5665, radius: 300 }).length + '곳'; });
   say('⑥ 카카오 길 안내', function () { var r = way_({ s: [35.1798, 129.075], d: [35.1578, 129.0592] }); if (!r.l.length) throw new Error('길이 나오지 않습니다'); return '부산시청에서 서면까지 ' + r.l.length + '가지 길, 가장 위는 ' + Math.round(r.l[0][1] / 60) + '분'; });
+  say('⑦ 공유 킥보드', function () { var o = pmAll_(), b = o.filter(function (x) { return pmIn_(x[2], '부산 연제구'); })[0] || o[0]; if (!b) throw new Error('운영사가 나오지 않습니다'); var r = tago_('PersonalMobilityInfo/GetPMListByProvider', { cityCode: b[1], providerName: b[0], numOfRows: 1, pageNo: 1 }); return '운영사와 지역 ' + o.length + '곳(부산 ' + o.filter(function (x) { return /부산/.test(x[2]); }).length + '곳), ' + b[2] + ' ' + b[0] + ' ' + r.n + '대 / 항목: ' + Object.keys(r.l[0] || {}).join(', '); });
   if (prop_('SUBWAY')) say('⑤ 수도권 지하철 실시간', function () { var n = rt_('시청').length; if (!n) throw new Error('열차가 나오지 않습니다(새벽이면 정상)'); return '시청역 열차 ' + n + '대'; });
   else Logger.log('⑤ 수도권 지하철 실시간: 인증키(SUBWAY)가 없어 시간표로 나옵니다');
 }
