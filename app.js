@@ -229,7 +229,7 @@ const kto=(n,la,lo)=>`https://map.kakao.com/link/to/${encodeURIComponent(n.repla
 const ext=(u,t,p)=>`<a class="b${p?' p':''}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 /* ===== 우리 동네 지원기관 찾기 ===== */
 /* 특수학급은 부산만 목록이 있습니다. 다른 지역은 학교알리미로 안내합니다 */
-const NCK=()=>Object.keys(NC0).filter(k=>!isG(k)).filter(k=>isB()||!'kemh'.includes(k)||GEO.o.some(o=>o[0]===k)),NC=new Proxy(NC0,{ownKeys:()=>NCK(),getOwnPropertyDescriptor:(t,k)=>({value:t[k],enumerable:true,configurable:true})});
+const NCK=()=>Object.keys(NC0).filter(k=>!isG(k)).filter(k=>isB()||isKR()||!'kemh'.includes(k)||GEO.o.some(o=>o[0]===k)),NC=new Proxy(NC0,{ownKeys:()=>NCK(),getOwnPropertyDescriptor:(t,k)=>({value:t[k],enumerable:true,configurable:true})});
 const gi=()=>GU.indexOf(P().gu),dg=()=>gi()<0?null:GEO.d[gi()].find(d=>d[0]===P().dong)||null;
 const xy=(la,lo)=>[GEO.m[0][0]*lo+GEO.m[1][0]*la+GEO.m[2][0],GEO.m[0][1]*lo+GEO.m[1][1]*la+GEO.m[2][1]];
 const km=(a,b,c,d)=>Math.hypot((a-c)*110.9,(b-d)*91);
