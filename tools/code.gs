@@ -1,5 +1,5 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (5판: 4판 기능 + 버스·지하철 도착정보)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (6판: 4판 기능 + 버스·지하철 도착정보, 오류 이유 읽기)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
  * 버스·지하철 인증키: 같은 곳에 TAGO 라는 이름으로 공공데이터포털 일반 인증키를 넣고, 함수 고르는 칸에서 busTest를 골라 실행하면 자료가 잘 오는지 기록에 나옵니다.
@@ -314,16 +314,31 @@ function pull_(url) {
   var c = CacheService.getScriptCache(), m = 'pl' + Math.floor(Date.now() / 60000), n = +(c.get(m) || 0);
   if (n >= 200) throw new Error('busy');
   c.put(m, String(n + 1), 90);
-  var t = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText();
-  try { return JSON.parse(t); } catch (e) {}
-  if (/LIMITED_NUMBER|EXCEEDS/i.test(t)) throw new Error('limit');
-  if (/SERVICE_?KEY|ACCESS_DENIED|PERMISSION_DENIED|NOT_REGISTERED|Unauthorized|Forbidden|EXPIRED/i.test(t)) throw new Error('nokey');
-  throw new Error('server');
+  var r, t = '', j = null;
+  for (var i = 0; i < 2; i++) {
+    try { r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); t = r.getContentText(); } catch (e) { t = String(e.message); r = null; }
+    j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (j && !/OpenAPI_ServiceResponse|returnReasonCode/.test(t)) return j;
+    if (gate_(t) !== 'server') break;
+    if (!i) Utilities.sleep(700);      /* 잠깐 끊긴 것이면 한 번 더 */
+  }
+  LAST = (r ? r.getResponseCode() + ' ' : '') + t.replace(/https?:\S+/g, '(주소)').replace(/[A-Za-z0-9+\/%=]{40,}/g, '(가림)').replace(/\s+/g, ' ').slice(0, 300);
+  throw new Error(gate_(t));
+}
+/* 공공데이터포털이 보낸 오류의 이유. LAST에는 시험할 때 볼 원문을 남깁니다(인증키는 가림) */
+var LAST = '';
+function gate_(t) {
+  var c = (t.match(/returnReasonCode\W+(\d+)/) || [])[1];
+  if (c === '22' || /LIMITED_NUMBER|EXCEEDS/i.test(t)) return 'limit';
+  if (/^(20|30|31)$/.test(c || '') || /SERVICE_?KEY|ACCESS_DENIED|PERMISSION_DENIED|NOT_REGISTERED|Unauthorized|Forbidden|EXPIRED/i.test(t)) return 'nokey';
+  return 'server';
 }
 function key_() { var k = prop_('TAGO'); if (!k) throw new Error('nokey'); return /%[0-9A-F]{2}/i.test(k) ? k : encodeURIComponent(k); }
 function qs_(o) { return Object.keys(o).map(function (k) { return '&' + k + '=' + encodeURIComponent(o[k]); }).join(''); }
 function tago_(path, o) {
-  var j = pull_('https://apis.data.go.kr/1613000/' + path + '?serviceKey=' + key_() + '&_type=json' + qs_(o)), r = j.response || {}, h = r.header || {}, cd = String(h.resultCode || '');
+  var j = pull_('https://apis.data.go.kr/1613000/' + path + '?serviceKey=' + key_() + '&_type=json' + qs_(o)), r = j.response || {}, h = r.header || {}, cd = h.resultCode === undefined ? '' : String(h.resultCode);
+  if (/^0?3$/.test(cd)) return { l: [], n: 0 };      /* 자료 없음 */
+  if (!/^0+$/.test(cd)) LAST = JSON.stringify(j).slice(0, 300);
   if (!/^0+$/.test(cd)) throw new Error(cd === '22' ? 'limit' : /^(20|30|31)$/.test(cd) ? 'nokey' : 'server');
   return { l: arr_(((r.body || {}).items || {}).item), n: +((r.body || {}).totalCount) || 0 };
 }
@@ -443,7 +458,7 @@ function rt_(nm) {
 
 /* 인증키를 넣은 뒤 실행해 보세요. 기록에 다섯 줄이 나옵니다 */
 function busTest() {
-  var say = function (t, f) { var m; try { m = '성공: ' + f(); } catch (e) { m = { nokey: '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; } Logger.log(t + ' ' + m); };
+  var say = function (t, f) { var m; LAST = ''; try { m = '성공: ' + f(); } catch (e) { m = { nokey: '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; if (LAST) m += ' / 받은 내용: ' + LAST; } Logger.log(t + ' ' + m); };
   var st = [];
   say('① 버스정류소정보', function () { st = tago_('BusSttnInfoInqireService/getCrdntPrxmtSttnList', { gpsLati: 35.1798, gpsLong: 129.075, numOfRows: 10, pageNo: 1 }).l; if (!st.length) throw new Error('부산시청 옆 정류장이 비어 있습니다'); return st[0].nodenm + ' 등 ' + st.length + '곳'; });
   say('② 버스도착정보', function () { return '그 정류장에 오는 버스 ' + arT_(st[0] ? st[0].citycode : 21, st[0] ? st[0].nodeid : 'BSB505780000').length + '대'; });
