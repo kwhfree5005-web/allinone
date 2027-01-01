@@ -1,8 +1,9 @@
 /**
- * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (6판: 4판 기능 + 버스·지하철 도착정보, 오류 이유 읽기)
+ * 생애길잡이 — 질문하기 · 커뮤니티 저장소 (7판: 4판 기능 + 버스·지하철 도착정보 + 대중교통 길 안내)
  * 구글 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다.
  * 관리자 비밀번호: 프로젝트 설정 > 스크립트 속성에 ADMIN 이라는 이름으로 넣습니다. (이 파일에 적지 마세요)
  * 버스·지하철 인증키: 같은 곳에 TAGO 라는 이름으로 공공데이터포털 일반 인증키를 넣고, 함수 고르는 칸에서 busTest를 골라 실행하면 자료가 잘 오는지 기록에 나옵니다.
+ * 대중교통 길 안내: KAKAO 라는 이름으로 카카오디벨로퍼스 앱의 REST API 키를 넣습니다.
  * 수도권 지하철 실시간(선택): SUBWAY 라는 이름으로 서울 열린데이터광장의 지하철 인증키를 넣습니다. 없으면 시간표로 나옵니다.
  * 붙여 넣고 저장한 뒤 위쪽 함수 고르는 칸에서 setup을 골라 '실행'을 한 번 누르고 권한을 허용합니다. (첨부를 내 드라이브에 저장하는 권한)
  * 그다음에는 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 순서로 올려야 주소가 바뀌지 않습니다.
@@ -32,7 +33,7 @@ function doPost(e) {
   try { q = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (q && q.a === 'tr') { try { return out_(tr_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
   if (q && (q.a === 'file' || q.a === 'get')) { try { return out_(q.a === 'file' ? put_(q) : get_(q)); } catch (err) { return out_({ ok: false, err: 'server' }); } }
-  if (q && /^(stop|arv|sub)$/.test(q.a)) { try { return out_(q.a === 'stop' ? stop_(q) : q.a === 'arv' ? arv_(q) : sub_(q)); } catch (err) { return out_({ ok: false, err: /^(nokey|limit|busy)$/.test(err.message) ? err.message : 'server' }); } }
+  if (q && /^(stop|arv|sub|way)$/.test(q.a)) { try { return out_(q.a === 'way' ? way_(q) : q.a === 'stop' ? stop_(q) : q.a === 'arv' ? arv_(q) : sub_(q)); } catch (err) { return out_({ ok: false, err: /^(nokey|limit|busy)$/.test(err.message) ? err.message : 'server' }); } }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out_({ ok: false, err: 'busy' });
   try { return out_(run_(q)); }
@@ -310,13 +311,13 @@ function keep_(k, sec, f) {
   return o;
 }
 /* 1분에 200번까지만 밖으로 묻습니다 */
-function pull_(url) {
+function pull_(url, head) {
   var c = CacheService.getScriptCache(), m = 'pl' + Math.floor(Date.now() / 60000), n = +(c.get(m) || 0);
   if (n >= 200) throw new Error('busy');
   c.put(m, String(n + 1), 90);
   var r, t = '', j = null;
   for (var i = 0; i < 2; i++) {
-    try { r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); t = r.getContentText(); } catch (e) { t = String(e.message); r = null; }
+    try { r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: head || {} }); t = r.getContentText(); } catch (e) { t = String(e.message); r = null; }
     j = null; try { j = JSON.parse(t); } catch (e) {}
     if (j && !/OpenAPI_ServiceResponse|returnReasonCode/.test(t)) return j;
     if (gate_(t) !== 'server') break;
@@ -456,14 +457,36 @@ function rt_(nm) {
   });
 }
 
-/* 인증키를 넣은 뒤 실행해 보세요. 기록에 다섯 줄이 나옵니다 */
+/* 대중교통 길: l = [[종류, 걸리는 초, 거리 m, 환승, 요금, [[W 걷기|B 버스|S 지하철, 안내말, 거리, 초, 타는 곳, 내리는 곳, 정류장 수, [[종류, 이름], ...]], ...]], ...]
+   카카오맵 대중교통 경로 조회. 하루 1,000건까지 무료이고 넘으면 그날은 막힙니다(유료 설정을 켜지 않으면 돈은 들지 않음). 결과는 모아 두지 않습니다 */
+function way_(q) {
+  var s = (q.s || []).map(Number), d = (q.d || []).map(Number), ok = function (p) { return p.length === 2 && p[0] > 32.5 && p[0] < 39 && p[1] > 124 && p[1] < 132; }, k = prop_('KAKAO');
+  if (!ok(s) || !ok(d)) return { ok: false, err: 'bad' };
+  if (!k) throw new Error('nokey');
+  var j = pull_('https://dapi.kakao.com/v2/routing/publictraffic?start_x=' + s[1] + '&start_y=' + s[0] + '&end_x=' + d[1] + '&end_y=' + d[0], { Authorization: 'KakaoAK ' + k });
+  if (!j.status) { LAST = JSON.stringify(j).slice(0, 300); throw new Error(/Throttl|limit|exceed/i.test(LAST) ? 'limit' : /Denied|Authoriz|appkey|API ?key/i.test(LAST) ? 'nokey' : 'server'); }
+  var st = { STARTNODES_NULL: 'S', ENDNODES_NULL: 'D', EQUAL_POINTS: 'E', NO_RESULTS: 'N' }[j.status];
+  if (st) return { ok: true, st: st, l: [] };
+  if (j.status !== 'OK') { LAST = j.status; throw new Error('server'); }
+  var l = arr_(j.routes).slice(0, 8).map(function (r) {
+    var p = r.properties || {}, f = p.fare || {};
+    return [String(p.type || ''), +p.totalTime || 0, +p.totalDistance || 0, +p.transfers || 0, +(f.value || f.min) || 0, arr_(r.steps).map(function (x) {
+      var y = x.properties || {}, t = arr_(y.stops);
+      return [{ BUS: 'B', SUBWAY: 'S' }[y.type] || 'W', String(y.guidance || ''), +y.distance || 0, +y.time || 0, t.length ? String(t[0].name) : '', t.length > 1 ? String(t[t.length - 1].name) : '', t.length, arr_(y.vehicles).slice(0, 6).map(function (v) { return [String(v.type || ''), String(v.name || '')]; })];
+    })];
+  });
+  return { ok: true, st: l.length ? '' : 'N', l: l };
+}
+
+/* 인증키를 넣은 뒤 실행해 보세요. 기록에 여섯 줄이 나옵니다 */
 function busTest() {
-  var say = function (t, f) { var m; LAST = ''; try { m = '성공: ' + f(); } catch (e) { m = { nokey: '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; if (LAST) m += ' / 받은 내용: ' + LAST; } Logger.log(t + ' ' + m); };
+  var say = function (t, f) { var m; LAST = ''; try { m = '성공: ' + f(); } catch (e) { m = { nokey: /⑥/.test(t) ? '실패: KAKAO 키가 없거나 REST API 키가 아닙니다.' : '실패: 활용신청이 안 됐거나 인증키가 아직 등록되는 중입니다. 한두 시간 뒤에 다시 해 보세요.', limit: '실패: 오늘 쓸 수 있는 횟수를 다 썼습니다.' }[e.message] || '실패: ' + e.message; if (LAST) m += ' / 받은 내용: ' + LAST; } Logger.log(t + ' ' + m); };
   var st = [];
   say('① 버스정류소정보', function () { st = tago_('BusSttnInfoInqireService/getCrdntPrxmtSttnList', { gpsLati: 35.1798, gpsLong: 129.075, numOfRows: 10, pageNo: 1 }).l; if (!st.length) throw new Error('부산시청 옆 정류장이 비어 있습니다'); return st[0].nodenm + ' 등 ' + st.length + '곳'; });
   say('② 버스도착정보', function () { return '그 정류장에 오는 버스 ' + arT_(st[0] ? st[0].citycode : 21, st[0] ? st[0].nodeid : 'BSB505780000').length + '대'; });
   say('③ 지하철정보', function () { var l = tago_('SubwayInfo/GetKwrdFndSubwaySttnList', { subwayStationName: '서면', numOfRows: 10, pageNo: 1 }).l; if (!l.length) throw new Error('서면역이 나오지 않습니다'); return l.map(function (x) { return x.subwayStationName + '(' + x.subwayRouteName + ', ' + x.subwayStationId + ')'; }).join(', '); });
   say('④ 서울 정류소정보', function () { return '서울시청 옆 정류장 ' + seoul_('getStationByPos', { tmX: 126.978, tmY: 37.5665, radius: 300 }).length + '곳'; });
+  say('⑥ 카카오 길 안내', function () { var r = way_({ s: [35.1798, 129.075], d: [35.1578, 129.0592] }); if (!r.l.length) throw new Error('길이 나오지 않습니다'); return '부산시청에서 서면까지 ' + r.l.length + '가지 길, 가장 위는 ' + Math.round(r.l[0][1] / 60) + '분'; });
   if (prop_('SUBWAY')) say('⑤ 수도권 지하철 실시간', function () { var n = rt_('시청').length; if (!n) throw new Error('열차가 나오지 않습니다(새벽이면 정상)'); return '시청역 열차 ' + n + '대'; });
   else Logger.log('⑤ 수도권 지하철 실시간: 인증키(SUBWAY)가 없어 시간표로 나옵니다');
 }
