@@ -342,7 +342,8 @@ const qLoad=()=>{QE=0;return getJ0('data/quiz.json').then(j=>{QD=j}).catch(()=>{
 const qNz=t=>t.replace(/[\s·.,'"‘’“”()\-]/g,'').toLowerCase(),shuf=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* 5문제 고르기: 아직 안 푼 문제부터, 단답형은 5문제에 두 개, 10문제에 세 개까지. 다른 나라 말로 볼 때는 객관식만 냅니다 */
 function qPick(k){const N=k==='kr'?5:k==='g1'?20:10,st=qGet(),ko=LANG==='ko',ks=k==='kr'?shuf(Object.keys(QD)):[k],pool=ks.flatMap(r=>shuf((FQD?.[r]?.q||QD[r]).map((x,i)=>({r,i,x}))).filter(o=>ko||!o.x[4])),nw=pool.filter(o=>!st.sn.includes(o.r+o.i)),out=[],rs=new Set();
-for(const l of [nw,pool])for(const o of l){if(out.length>=N)break;if(out.includes(o)||o.x[4]&&out.filter(y=>y.x[4]).length>(N>5?2:1)||k==='kr'&&rs.has(o.r))continue;out.push(o);rs.add(o.r)}return shuf(out)}
+/* 다 풀어 본 뒤에는 푼 지 가장 오래된 문제부터 */
+const od=new Map(st.sn.map((x,i)=>[x,i])),old=pool.filter(o=>!nw.includes(o)).sort((a,b)=>od.get(a.r+a.i)-od.get(b.r+b.i));for(const l of [nw,old])for(const o of l){if(out.length>=N)break;if(out.includes(o)||o.x[4]&&out.filter(y=>y.x[4]).length>(N>5?2:1)||k==='kr'&&rs.has(o.r))continue;out.push(o);rs.add(o.r)}return shuf(out)}
 /* 풀던 판 이어 풀기: 묶음마다 하나씩 이 기기에 저장합니다. 문제가 바뀌었으면 버리고, 리본을 놓친 판은 새로 시작합니다 */
 const qIt=(r,i)=>(FQD?.[r]?.q||QD?.[r])?.[i],qSv=()=>{const o=qGet(),z=QZ,k=z.k;if(z.i>=z.l.length||z.i===z.l.length-1&&z.st!=='ask'||k!=='kr'&&z.ms)delete o.go[k];else o.go[k]={...z,l:z.l.map(c=>[c.r,c.i,c.x[0].slice(0,14)]),at:Date.now()};qPut(o)};
 const qRs=k=>{const g=qGet().go[k];if(!g||!Array.isArray(g.l)||!Array.isArray(g.o)||!Array.isArray(g.bad)||!(g.i<g.l.length))return null;const l=[];for(const c of g.l){const x=Array.isArray(c)&&qIt(c[0],c[1]);if(!x||x[0].slice(0,14)!==c[2]||LANG!=='ko'&&x[4])return null;l.push({r:c[0],i:c[1],x})}const x=l[g.i].x;if(!x[4]&&(g.o.length!==x[1].length||g.o.some(y=>!x[1].includes(y))))return null;return{...g,l}};
@@ -355,7 +356,7 @@ const qTop=()=>{const e=main.querySelector('.qzc');if(e){const y=e.getBoundingCl
 function qAns(t){const x=QZ.l[QZ.i].x;if(QZ.st!=='ask')return;const good=x[4]?x[1].some(a=>qNz(a)===qNz(t)):t===x[1][0];
 if(good){QZ.st='good';QZ.ok++;if(!QZ.bad.length)QZ.f++;if(QZ.k==='g1'&&!QZ.ms){const o=qGet();if(QZ.f>o.bg){o.bg=QZ.f;qPut(o)}}}else{QZ.ms=1;QZ.bad.push(t);if(QZ.bad.length>1)QZ.st='shown';else{QZ.h=1;QZ.m='아쉬워요. 힌트를 보고 한 번 더 해 보세요.'}}
 qMark();render();(main.querySelector('.qzr')||$('qv'))?.focus({preventScroll:true});main.querySelector('.qzr')?.scrollIntoView({block:'nearest'})}
-const qMark=()=>{if(QZ.st==='ask')return;const o=qGet(),c=QZ.l[QZ.i],k=c.r+c.i;o.sn=[...o.sn.filter(x=>x!==k),k].slice(-1100);if(QZ.i===QZ.l.length-1&&!QZ.ms&&QZ.k!=='kr')o.rb[QZ.k]=(+o.rb[QZ.k]||0)+1;qPut(o)};
+const qMark=()=>{if(QZ.st==='ask')return;const o=qGet(),c=QZ.l[QZ.i],k=c.r+c.i;o.sn=[...o.sn.filter(x=>x!==k),k].slice(-3000);if(QZ.i===QZ.l.length-1&&!QZ.ms&&QZ.k!=='kr')o.rb[QZ.k]=(+o.rb[QZ.k]||0)+1;qPut(o)};
 const qErr='<p class="s" style="margin-top:14px">틀린 문제를 찾으셨나요? <a href="'+FEEDBACK_URL+'" target="_blank" rel="noopener">알려 주세요</a></p>';
 function quiz(){if(!QD&&!QZ){if(!QE)qLoad();return page('보니퀴즈​(지역퀴즈)','우리 동네는 내가 제일 잘 안다고요? 다들 그러다 세 번째 문제에서 조용해지십니다.',QE?'<section class="note"><p>문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p><button class="b" data-a="qzl">다시 불러오기</button></section>':'<section><p>문제를 가져오고 있습니다.</p></section>')}
 if(!QZ)return quizH();qSv();if(QZ.k==='g1'){gL=0;gI||=setInterval(gTick,200)}const n=QZ.l.length;if(QZ.i>=n)return quizE();
@@ -381,12 +382,12 @@ function faith(){if(QZ)return quiz();const hd=h=>page('보니퀴즈2​(종교�
 if(!FQD?.b1){if(!FQE)fqLoad();return hd(FQE?'<section class="note"><p>문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p><button class="b" data-a="fql">다시 불러오기</button></section>':'<section><p>문제를 가져오고 있습니다.</p></section>')}
 const o=qGet(),box=(t,h,d)=>`<section><h2>${h} <span class="qzct">${fCnt(t)}/10</span></h2><p class="s">${d}</p><div class="fth">${[...Array(10)].map((_,i)=>{const k=t+(i+1),x=FQD[k],g=o.rb[k];return `<button data-a="qzg" data-k="${k}" class="${g?'got':''}">${fIc(k)}<span><b>${x.n}</b><small>${x.d}</small></span>${g?`<em aria-label="리본 받음" role="img">${qRb}</em>`:''}</button>`}).join('')}</div>${fCnt(t)===10?`<div class="be" style="margin-top:16px"><img src="${bn('ribbon')}" alt="" height="112"><p>${FNM[t]} 리본 열 개를 모두 모았습니다. 정말 대단해요!</p>${prBtn}</div>`:''}</section>`;
 return hd(`${qCont('faith')}<section class="card"><p>한 판에 10문제입니다. 하나도 틀리지 않으면 리본을 달아 드려요.<br>힌트를 먼저 봐도 괜찮고, 풀다 나가도 이어서 풀 수 있습니다.</p></section>${gfBand('f')}${box('b','성경 리본','성경 66권을 열 묶음으로 나누었습니다. 리본과 풀던 문제는 이 기기에만 저장됩니다.')}${box('s','불경 리본','널리 읽는 불경 열 권을 골랐습니다.')}<details class="nb"><summary>문제에 대하여</summary><p>경전에 적힌 이야기와 널리 알려진 풀이를 바탕으로 만들었습니다. 어느 종교를 권하거나 견주려는 것이 아닙니다.</p><p>성경의 책 이름과 순서는 개신교 성경을 따랐습니다. 가톨릭 성경은 73권이고, 사람과 땅 이름을 조금 다르게 적기도 합니다.</p></details>${qErr}`)}
-/* ===== 아재개그 =====  data/joke.json 96문제. 20문제를 연달아, 한 문제에 30초 안에 맞히면 특급칭찬 */
+/* ===== 아재개그 =====  data/joke.json 401문제(새 문제는 맨 뒤에 붙입니다. 푼 문제를 순서로 기억합니다). 20문제를 연달아, 한 문제에 30초 안에 맞히면 특급칭찬 */
 let JE=0;const jkLoad=()=>{JE=0;return getJ0('data/joke.json').then(j=>{FQD={...FQD,...j}}).catch(()=>{JE=1}).then(()=>{if(location.hash==='#joke')render()})};
 const JN='보니퀴즈3​(아재개그)',WN='보니와 끝말잇기';
 function joke(){if(QZ)return quiz();const hd=h=>page(JN,'웃으면 지는 겁니다. 참다가 배에 힘이 들어가면 그게 바로 운동이에요.',h);
 if(!FQD?.g1){if(!JE)jkLoad();return hd(JE?'<section class="note"><p>문제를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p><button class="b" data-a="jkl">다시 불러오기</button></section>':'<section><p>웃긴 문제를 고르고 있습니다.</p></section>')}
-const o=qGet();return hd(`${qCont('joke')}<section class="card qz1"><p>문제마다 30초 안에 답하세요. 시간이 지나면 틀린 것으로 봅니다.<br>20문제를 연달아 맞히면 특급선물이 터집니다. 한 번 틀리면 연속 기록이 끊깁니다.</p><div class="row"><button class="b p" data-a="qzg" data-k="g1">아재개그 도전하기</button></div>${o.bg?`<p style="margin:14px 0 0">내 최고 기록은 <b>${o.bg}문제 연속</b>입니다.</p>`:''}</section>${gfBand('g')}${qErr}`)}
+const o=qGet();return hd(`${qCont('joke')}<section class="card qz1"><p>문제마다 30초 안에 답하세요. 시간이 지나면 틀린 것으로 봅니다.<br>20문제를 연달아 맞히면 특급선물이 터집니다. 한 번 틀리면 연속 기록이 끊깁니다.<br>모두 401문제이고, 아직 안 푼 문제부터 나옵니다.</p><div class="row"><button class="b p" data-a="qzg" data-k="g1">아재개그 도전하기</button></div>${o.bg?`<p style="margin:14px 0 0">내 최고 기록은 <b>${o.bg}문제 연속</b>입니다.</p>`:''}</section>${gfBand('g')}${qErr}`)}
 const jBand=()=>`<section class="qzb jkb"><img src="${bn('cjoke')}" alt="" width="96" height="96" loading="lazy"><div><h2>${JN}</h2><p>30초 안에 맞히는 아재개그. 20문제를 연달아 맞히면 특급선물이 터집니다.</p><a class="b p" href="#joke">웃으러 가기</a></div></section>`;
 /* ===== 끝말잇기 =====  data/words.json: d 판정용 낱말(표준국어대사전·한국어기초사전의 명사, 대명사, 수사), b·c 보니가 쓰는 쉬운 말·조금 어려운 말, x 받지 않는 말. 첫 글자 → 나머지를 쉼표로 이은 것 */
 let WD=null,WE=0,WGQ={on:0},wI=0;const WK='a2z-word',wGet=()=>{let o={};try{o=obj(JSON.parse(lget(WK)||'{}'))}catch(e){}return{v:o.v?1:0,k:+o.k||0,n:+o.n||0}},wPutQ=o=>lset(WK,JSON.stringify(o)),wLoad2=()=>{WE=0;return getJ0('data/words.json').then(j=>{WD=j;for(const k of['b','c'])for(const a in j[k])j[k][a]=j[k][a].split(',')}).catch(()=>{WE=1}).then(()=>{if(location.hash==='#word')render()})};
@@ -1396,6 +1397,6 @@ setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko'
 if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')praise();
 {let h=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)h=Date.now();else if(h&&Date.now()-h>18e5&&!MV.on&&!QZ&&!dlg.open)praise()})}
 }
-const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d0826':'?v=01d0730'));if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=01d0826b':f==='data/joke.json'?'?v=01d0901':'?v=01d0730'));if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
