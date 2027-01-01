@@ -74,7 +74,7 @@ const gBox=g=>{const q=GEO.g.find(x=>x[0]===g)[1].match(/-?[\d.]+/g).map(Number)
 let gQ=0;const gW=[];
 const gOne=(K,cat,b,pg)=>new Promise(async r=>{if(gQ>=6)await new Promise(z=>gW.push(z));gQ++;let on=0;const fin=v=>{if(on)return;on=1;clearTimeout(t);gQ--;gW.shift()?.();r(v)},t=setTimeout(fin,9000,null);try{new K.services.Places().categorySearch(cat,(d,st,p)=>{const S=K.services.Status;fin(st===S.OK?{d,t:p?.totalCount||d.length}:st===S.ZERO_RESULT?{d:[],t:0}:null)},{bounds:new K.LatLngBounds(new K.LatLng(b[1],b[0]),new K.LatLng(b[3],b[2])),page:pg,size:15})}catch(e){fin(null)}});
 const gTry=async(...a)=>await gOne(...a)||await new Promise(r=>setTimeout(r,500)).then(()=>gOne(...a));
-async function gTree(K,cat,b,z,out){const a=await gTry(K,cat,b,1);if(!a){out.bad=1;return}if(a.t>45&&z<8){const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2;await Promise.all([[b[0],b[1],x,y],[x,b[1],b[2],y],[b[0],y,x,b[3]],[x,y,b[2],b[3]]].map(c=>gTree(K,cat,c,z+1,out)));return}
+async function gTree(K,cat,b,z,out){const a=await gTry(K,cat,b,1);if(!a){out.bad=1;return}/* 카카오는 총 개수도 45까지만 알려 주므로 45면 더 있는 것으로 봅니다 */if(a.t>=45&&z<8){const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2;await Promise.all([[b[0],b[1],x,y],[x,b[1],b[2],y],[b[0],y,x,b[3]],[x,y,b[2],b[3]]].map(c=>gTree(K,cat,c,z+1,out)));return}
 for(const x of a.d)out.m.set(x.id,x);const n=Math.ceil(Math.min(a.t,45)/15),l=await Promise.all([2,3].filter(p=>p<=n).map(p=>gTry(K,cat,b,p)));for(const y of l)if(y)for(const x of y.d)out.m.set(x.id,x);else out.bad=1}
 /* LV['G'+종류+구]: 1 찾는 중, 2 끝남, 3 일부 못 찾음, 4 못 찾음 */
 const gC=k=>k==='K'||k==='D'?'PS3':'SC4',gSt=k=>LV['G'+gC(k)+gi()];
