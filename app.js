@@ -864,7 +864,8 @@ const bn=k=>`img/boni-${k}.webp?v=01c0101`,bE=(k,t)=>`<div class="be"><img src="
 const FTX={ribbon:'먼저 걸은 길에 리본을 묶어 두었어요.',go:'<span>어두움이 깊을수록</span> <span>새벽은 더 가까이 있습니다.</span>',rest:'천천히 가도 괜찮아요.',map:'<span>길고 험한 길도</span> <span>즐겁고 편안한 길도</span><br><span>결국은 한 걸음부터입니다.</span>',jump:'오늘도 잘하고 계세요.',bus:'보니가 안전하고 편안하게 모셔드릴게요.'},FTP={ride:'bus',home:'map',best:'jump',quiz:'map',move:'go',trip:'jump',food:'rest',faith:'go',joke:'jump',word:'map',sudoku:'rest',saju:'rest',palm:'jump',talk:'go',near:'go',org:'rest',fit:'jump',gen:'go',memo:'go',record:'map',scrap:'jump',print:'map',backup:'ribbon',search:'rest',ask:'rest',admin:'rest'};
 /* 그림은 같아도 말은 다르게 할 화면 */
 /* 긴 말: |는 좁은 화면에서 줄을 바꿔도 좋은 자리입니다 */
-const FTL={sudoku:'세상이 미처 보지 못한|아이의 속도를|끝까지 믿어준 사람은|언제나 부모님이었습니다.',
+const FTL={saju:'사주 잘 맞게 해 달라고|보니가 매일|하나님께|기도드리고 있어요.',palm:'사주 잘 맞게 해 달라고|보니가 매일|하나님께|기도드리고 있어요.',
+sudoku:'세상이 미처 보지 못한|아이의 속도를|끝까지 믿어준 사람은|언제나 부모님이었습니다.',
 voca:'작은 진전 하나를|지켜내기 위해|삼킨 눈물과 밤잠이|아이의 내일을|단단하게 만들었습니다.',
 best:'남들보다 한 걸음|늦어도 괜찮다고|말해준 그 품이|아이에게는|가장 넓은 세상이었습니다.',
 faith:'무거운 책임 앞에서도|아이의 손을 놓지 않은|그 용기가|이미 기적입니다.',
@@ -1619,6 +1620,6 @@ setLang(new URLSearchParams(location.search).get('lang')||lget('a2z-lang')||'ko'
 if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')prIn();
 {let h=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)h=Date.now();else if(h&&Date.now()-h>18e5&&!MV.on&&!QZ&&!VQ&&!dlg.open)prIn()})}
 }
-const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=02d1230':f==='data/joke.json'?'?v=01d0901':'?v=01d1930'));if(!r.ok)throw 0;return r.json()};
+const getJ0=async f=>{const r=await fetch(f+(f==='data/lang.json'?'?v=02d1240':f==='data/joke.json'?'?v=01d0901':'?v=01d1930'));if(!r.ok)throw 0;return r.json()};
 start().catch(e=>{console.error(e);document.getElementById('main').innerHTML='<div class="in" style="padding-top:60px"><p>자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.</p></div>'});
 }
